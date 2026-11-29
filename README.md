@@ -7,7 +7,7 @@ Live: https://moniy.vercel.app
 ## Features
 
 - **Chart** view (contributions vs. balance; hover or tap for any year) and **Table** view (year-by-year breakdown).
-- Target amount via a log-scale slider (10M to 100B) or typed directly: `24B`, `500M`, `1.5B`, `750k`, `24,000,000` (min 100K, max 1,000T).
+- Every value has a slider and a box to type the exact number. Units stay next to the box, so you type only the number: target in billions (`24`, `1.5`, `0.5`; 0.001 to 1,000), annual return in percent (`6.25`; 0 to 20), period in whole years (1 to 50). A decimal comma (`24,5`) works too, so phone keypads in any locale are fine.
 - Links shared earlier still open with their values (`/?t=4B&r=16.1&y=20` or `?target=…&rate=…&years=…`); the address bar then stays clean.
 - Responsive layout capped at 880px wide, and it follows the device's light or dark theme.
 - iOS-style type: Apple's SF Pro on Safari and iOS, and Inter (its closest open look-alike, bundled with the app) everywhere else.

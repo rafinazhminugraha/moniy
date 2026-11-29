@@ -4,7 +4,7 @@ import { parseAmount } from "./format";
 export interface SavingsInputs {
   /** Rupiah, whole number. */
   target: number;
-  /** Annual return in percent, one decimal. */
+  /** Annual return in percent, up to two decimals. */
   rate: number;
   /** Whole years. */
   years: number;
@@ -13,8 +13,9 @@ export interface SavingsInputs {
 export const DEFAULT_INPUTS: SavingsInputs = { target: 24e9, rate: 6.2, years: 20 };
 
 export const LIMITS = {
-  /** Range accepted when typing the target (100K .. 1,000T). */
-  target: { min: 1e5, max: 1e15 },
+  /** Target in rupiah: typed in billions, from 0.001B (1M) to 1,000B (1T). */
+  target: { min: 1e6, max: 1e12 },
+  /** Annual return in percent; the slider moves in 0.1 steps, typing allows 0.01. */
   rate: { min: 0, max: 20, step: 0.1 },
   years: { min: 1, max: 50 },
 } as const;
@@ -23,6 +24,12 @@ const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min)
 
 export const isValidTarget = (v: number): boolean =>
   Number.isFinite(v) && v >= LIMITS.target.min && v <= LIMITS.target.max;
+
+export const isValidRate = (v: number): boolean =>
+  Number.isFinite(v) && v >= LIMITS.rate.min && v <= LIMITS.rate.max;
+
+export const isValidYears = (v: number): boolean =>
+  Number.isInteger(v) && v >= LIMITS.years.min && v <= LIMITS.years.max;
 
 /** Clamps and rounds every field; anything missing or non-numeric falls back to the default. */
 export function normalizeInputs(raw: Partial<Record<keyof SavingsInputs, number>>): SavingsInputs {
@@ -36,7 +43,7 @@ export function normalizeInputs(raw: Partial<Record<keyof SavingsInputs, number>
         : DEFAULT_INPUTS.target,
     rate:
       rate !== undefined && Number.isFinite(rate)
-        ? Math.round(clamp(rate, LIMITS.rate.min, LIMITS.rate.max) * 10) / 10
+        ? Math.round(clamp(rate, LIMITS.rate.min, LIMITS.rate.max) * 100) / 100
         : DEFAULT_INPUTS.rate,
     years:
       years !== undefined && Number.isFinite(years)

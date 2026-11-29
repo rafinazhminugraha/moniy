@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AmountInput } from "../components/AmountInput";
 import { DataTable } from "../components/DataTable";
 import { SavingsChart } from "../components/SavingsChart";
-import { Readout, SliderField } from "../components/SliderField";
+import { SliderField } from "../components/SliderField";
 import { ViewToggle, type ViewOption } from "../components/ViewToggle";
 import { planSavings } from "../lib/finance";
-import { formatPercent, formatRupiah } from "../lib/format";
+import { formatBillions, formatPercent, formatRate, formatRupiah } from "../lib/format";
+import { BILLION_UNITS, PERCENT_UNITS, YEAR_UNITS, parseWithUnit } from "../lib/numberInput";
 import {
   LIMITS,
   hasInputParams,
+  isValidRate,
   isValidTarget,
+  isValidYears,
   normalizeInputs,
   readInputsFromSearch,
   stripInputParams,
@@ -25,6 +27,19 @@ const VIEW_OPTIONS: ReadonlyArray<ViewOption<View>> = [
 ];
 
 const yearsLabel = (n: number) => `${n} ${n === 1 ? "yr" : "yrs"}`;
+
+// Typed boxes: the unit is shown next to the box, so people type only the number.
+const TARGET_SCALE = {
+  min: 0,
+  max: TARGET_SLIDER.steps,
+  step: 1,
+  toPosition: targetToSlider,
+  fromPosition: sliderToTarget,
+};
+const parseTarget = (text: string) => Math.round(parseWithUnit(text, BILLION_UNITS) * 1e9);
+const parseRate = (text: string) => parseWithUnit(text, PERCENT_UNITS);
+const parseYears = (text: string) => parseWithUnit(text, YEAR_UNITS);
+const formatYears = (n: number) => String(n);
 
 export function SavingsCalculator() {
   // Read values from a previously shared link once on load, then keep the address bar clean.
@@ -99,40 +114,45 @@ export function SavingsCalculator() {
           <div className="sliders">
             <SliderField
               label="Target amount (IDR)"
-              min={0}
-              max={TARGET_SLIDER.steps}
-              step={1}
-              value={targetToSlider(inputs.target)}
+              value={inputs.target}
+              onChange={(target) => update({ target })}
+              slider={TARGET_SCALE}
+              format={formatBillions}
+              parse={parseTarget}
+              isValid={isValidTarget}
+              unit="B"
+              inputMode="decimal"
               valueText={formatRupiah(inputs.target)}
-              onChange={(pos) => update({ target: sliderToTarget(pos) })}
-              display={(labelId) => (
-                <AmountInput
-                  value={inputs.target}
-                  isValid={isValidTarget}
-                  onCommit={(target) => update({ target })}
-                  labelledBy={labelId}
-                  hint="Type an amount, e.g. 24B, 500M, 1.5B (min 100K, max 1,000T)"
-                />
-              )}
+              hint="Type the amount in billions of rupiah, for example 24 or 1.5"
+              invalidMessage="Enter a number from 0.001 to 1,000 (billion)"
             />
             <SliderField
               label="Annual return"
-              min={LIMITS.rate.min}
-              max={LIMITS.rate.max}
-              step={LIMITS.rate.step}
               value={inputs.rate}
               onChange={(rate) => update({ rate })}
-              display={<Readout>{formatPercent(inputs.rate)}</Readout>}
+              slider={LIMITS.rate}
+              format={formatRate}
+              parse={parseRate}
+              isValid={isValidRate}
+              unit="%"
+              inputMode="decimal"
+              valueText={formatPercent(inputs.rate)}
+              hint="Type the yearly return in percent, for example 6.5"
+              invalidMessage="Enter a number from 0 to 20"
             />
             <SliderField
               label="Investment period"
-              min={LIMITS.years.min}
-              max={LIMITS.years.max}
-              step={1}
               value={inputs.years}
-              valueText={yearsLabel(inputs.years)}
               onChange={(years) => update({ years })}
-              display={<Readout>{yearsLabel(inputs.years)}</Readout>}
+              slider={{ ...LIMITS.years, step: 1 }}
+              format={formatYears}
+              parse={parseYears}
+              isValid={isValidYears}
+              unit={inputs.years === 1 ? "yr" : "yrs"}
+              inputMode="numeric"
+              valueText={yearsLabel(inputs.years)}
+              hint="Type the number of years, for example 20"
+              invalidMessage="Enter a whole number of years from 1 to 50"
             />
           </div>
         </section>

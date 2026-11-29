@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPercent, formatRupiah, formatShort, parseAmount, toInt } from "./format";
+import { formatBillions, formatPercent, formatRupiah, formatShort, parseAmount, toInt } from "./format";
 
 describe("parseAmount", () => {
   it.each([
@@ -64,6 +64,15 @@ describe("formatting", () => {
 
   it("formats percent", () => {
     expect(formatPercent(6.2)).toBe("6.2%");
+    expect(formatPercent(6.25)).toBe("6.25%");
     expect(formatPercent(0)).toBe("0%");
+  });
+
+  it("formats billions for the target box", () => {
+    expect(formatBillions(24e9)).toBe("24");
+    expect(formatBillions(1.5e9)).toBe("1.5");
+    expect(formatBillions(24_567_890_123)).toBe("24.568");
+    expect(formatBillions(1e6)).toBe("0.001");
+    expect(formatBillions(1e12)).toBe("1,000");
   });
 });

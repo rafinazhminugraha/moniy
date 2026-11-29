@@ -1,6 +1,7 @@
 const LOCALE = "en-US";
 const nf0 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const nf3 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3 });
 const nf2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
 /** Rounds to a whole number and turns -0 into 0 (Intl would print "-0"). */
@@ -12,8 +13,14 @@ export const formatNumber = (v: number): string => nf0.format(toInt(v));
 /** 24000000000 -> "Rp 24,000,000,000" (amounts are in Indonesian rupiah). */
 export const formatRupiah = (v: number): string => `Rp ${formatNumber(v)}`;
 
+/** 6.2 -> "6.2", 6.25 -> "6.25" */
+export const formatRate = (v: number): string => nf2.format(v);
+
 /** 6.2 -> "6.2%" */
-export const formatPercent = (v: number): string => `${nf1.format(v)}%`;
+export const formatPercent = (v: number): string => `${formatRate(v)}%`;
+
+/** Rupiah shown in billions for the typed target box: 24e9 -> "24", 24567890123 -> "24.568", 1e12 -> "1,000". */
+export const formatBillions = (v: number): string => nf3.format(v / 1e9);
 
 /** Short scale, largest first. */
 const SHORT_SCALE: ReadonlyArray<readonly [number, string]> = [

@@ -9,20 +9,60 @@
   gap: 12px;
 }
 
-.readout,
-.amount-input {
-  flex: 0 0 80px;
-  width: 80px;
-  padding: 2px 4px;
-  text-align: right;
-  font: inherit;
-  font-weight: 500;
-  font-size: var(--text-base);
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  border: 1px solid transparent;
+/* The typed box: number on the right, the unit fixed after it. */
+.number-box {
+  flex: 0 0 104px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px 0 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  cursor: text;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.number-box:hover { border-color: var(--muted); }
+.number-box:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+.number-box.rejected {
+  transition: none; /* switch straight to red, no blue-to-red blend */
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red);
+  animation: number-shake 0.3s;
+}
+.number-box input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.number-unit {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+@keyframes number-shake {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.field-error {
+  margin: 8px 0 0;
+  color: var(--red);
+  font-size: var(--text-sm);
 }
 
 input[type="range"] {
@@ -74,25 +114,10 @@ input[type="range"]:focus-visible {
   border-radius: 4px;
 }
 
-.readout { display: block; }
-.amount-input { background: transparent; }
-.amount-input:hover { border-color: var(--border); }
-.amount-input:focus {
-  outline: none;
-  border-color: var(--blue);
-  background: var(--panel);
-}
-.amount-input.rejected {
-  border-color: var(--red);
-  animation: amount-shake 0.3s;
-}
-@keyframes amount-shake {
-  25% { transform: translateX(-3px); }
-  75% { transform: translateX(3px); }
-}
-
 /* Phones and touch screens: 44px tap targets (the visible track stays 4px). */
 @media (max-width: 640px), (pointer: coarse) {
   input[type="range"] { height: var(--tap); }
-  .amount-input { min-height: var(--tap); }
+  .number-box { min-height: var(--tap); }
+  /* 16px stops iOS Safari from zooming in when the box gets focus. */
+  .number-box input { font-size: 16px; }
 }

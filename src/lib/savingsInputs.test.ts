@@ -15,13 +15,15 @@ describe("links", () => {
       rate: 16.1,
       years: 20,
     });
-    expect(readInputsFromSearch("?t=1.5B&r=6.25&y=7")).toEqual({ target: 1.5e9, rate: 6.3, years: 7 });
+    expect(readInputsFromSearch("?t=1.5B&r=6.25&y=7")).toEqual({ target: 1.5e9, rate: 6.25, years: 7 });
+    expect(readInputsFromSearch("?r=6.256")).toEqual({ ...DEFAULT_INPUTS, rate: 6.26 });
   });
 
   it("falls back to defaults on bad or missing values", () => {
     expect(readInputsFromSearch("")).toEqual(DEFAULT_INPUTS);
     expect(readInputsFromSearch("?t=abc&r=x&y=")).toEqual(DEFAULT_INPUTS);
-    expect(readInputsFromSearch("?t=5")).toEqual(DEFAULT_INPUTS); // below 100K
+    expect(readInputsFromSearch("?t=5")).toEqual(DEFAULT_INPUTS); // below the 1M minimum
+    expect(readInputsFromSearch("?t=2T")).toEqual(DEFAULT_INPUTS); // above the 1T maximum
   });
 
   it("clamps out-of-range values", () => {
