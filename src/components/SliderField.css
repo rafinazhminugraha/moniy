@@ -1,7 +1,7 @@
 .field label {
   display: block;
-  font-size: 0.9rem;
-  margin-bottom: 6px;
+  font-size: var(--text-md);
+  margin-bottom: 8px;
 }
 .field-line {
   display: flex;
@@ -16,12 +16,13 @@
   padding: 2px 4px;
   text-align: right;
   font: inherit;
-  font-weight: 650;
-  font-size: 0.92rem;
+  font-weight: 500;
+  font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
   color: var(--text);
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 
 input[type="range"] {
@@ -57,7 +58,9 @@ input[type="range"]::-webkit-slider-thumb {
   background: var(--blue);
   margin-top: -7px;
   border: 0;
+  transition: transform var(--dur-fast) var(--ease);
 }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.1); }
 input[type="range"]::-moz-range-thumb {
   width: 18px;
   height: 18px;

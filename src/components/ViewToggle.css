@@ -1,5 +1,5 @@
 .section-label {
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   margin-bottom: 8px;
 }
 .segmented {
@@ -8,24 +8,27 @@
   grid-auto-flow: column;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 3px;
+  border-radius: var(--radius-box);
+  padding: 4px;
 }
 .segmented button {
   font: inherit;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 500;
+  font-size: var(--text-md);
+  min-height: 36px;
   border: 0;
-  border-radius: 9px;
-  padding: 8px 0;
+  border-radius: var(--radius-control);
+  padding: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 .segmented button:hover { color: var(--text); }
 .segmented button:active { transform: scale(0.98); }
 .segmented button[aria-pressed="true"] {
-  background: var(--blue);
+  background: var(--accent-fill);
   color: #fff;
 }
 .segmented button:focus-visible {

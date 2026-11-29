@@ -57,8 +57,8 @@ export function SavingsCalculator() {
     <>
       <header className="page-header">
         <div>
-          <h1>Savings Calculator</h1>
-          <p>How much you need to save each month to reach your goal.</p>
+          <h1>Savings calculator</h1>
+          <p>How much you need to save each month to reach your goal</p>
         </div>
         <ShareButton getUrl={getShareUrl} />
       </header>
@@ -74,30 +74,32 @@ export function SavingsCalculator() {
 
         <section className="card-section result">
           <div className="hero" aria-live="polite">
-            <div className="hero-label">Required Monthly Savings</div>
+            <div className="hero-label">Required monthly savings</div>
             <div className="hero-value">
               {formatRupiah(plan.monthly)}
               <small>/ month</small>
             </div>
           </div>
           <div className="legend">
-            <span style={{ "--dot": "var(--blue)" } as React.CSSProperties}>Total Contributions</span>
-            <span style={{ "--dot": "var(--green)" } as React.CSSProperties}>Total Balance</span>
+            <span className="dashed" style={{ "--dot": "var(--blue)" } as React.CSSProperties}>
+              Total contributions
+            </span>
+            <span style={{ "--dot": "var(--green)" } as React.CSSProperties}>Total balance</span>
           </div>
         </section>
 
         <section className="card-section stats">
           <div className="stat">
-            <div className="stat-label">Total Contributions</div>
+            <div className="stat-label">Total contributions</div>
             <div className="stat-value">{formatRupiah(plan.totalPrincipal)}</div>
           </div>
           <div className="stat">
-            <div className="stat-label">Total Returns</div>
+            <div className="stat-label">Total returns</div>
             <div className="stat-value green">{formatRupiah(plan.totalGain)}</div>
           </div>
           <div className="stat">
             <div className="stat-label">Target</div>
-            <div className="stat-value blue">{formatRupiah(inputs.target)}</div>
+            <div className="stat-value">{formatRupiah(inputs.target)}</div>
           </div>
         </section>
 
@@ -106,7 +108,7 @@ export function SavingsCalculator() {
 
           <div className="sliders">
             <SliderField
-              label="Target Amount (IDR)"
+              label="Target amount (IDR)"
               min={0}
               max={TARGET_SLIDER.steps}
               step={1}
@@ -124,7 +126,7 @@ export function SavingsCalculator() {
               )}
             />
             <SliderField
-              label="Annual Return"
+              label="Annual return"
               min={LIMITS.rate.min}
               max={LIMITS.rate.max}
               step={LIMITS.rate.step}
@@ -133,7 +135,7 @@ export function SavingsCalculator() {
               display={<Readout>{formatPercent(inputs.rate)}</Readout>}
             />
             <SliderField
-              label="Investment Period"
+              label="Investment period"
               min={LIMITS.years.min}
               max={LIMITS.years.max}
               step={1}

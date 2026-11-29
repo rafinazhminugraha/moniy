@@ -4,72 +4,75 @@
   justify-content: space-between;
   gap: 16px;
   /* Text lines up with the card's content edge (card border + padding). */
-  margin: 0 var(--card-inset) 18px;
+  margin: 0 var(--card-inset) 20px;
 }
 .page-header h1 {
-  font-size: 1.35rem;
+  font-size: var(--text-title);
+  line-height: 1.2;
   margin: 0 0 4px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 .page-header p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .card {
-  --pad: 18px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow);
   overflow: hidden;
 }
 .card-view { padding: var(--pad) var(--pad) 16px; }
 .card-section {
   border-top: 1px solid var(--border);
-  padding: 14px var(--pad);
+  padding: 16px var(--pad);
 }
 
 .hero {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 16px;
+  border-radius: var(--radius-box);
+  padding: 20px 16px;
   text-align: center;
 }
-.hero-label { color: var(--muted); font-size: 0.85rem; }
+.hero-label { color: var(--muted); font-size: var(--text-sm); }
 .hero-value {
   margin-top: 4px;
-  font-size: clamp(1.5rem, 5vw, 1.9rem);
-  font-weight: 700;
-  color: var(--blue);
+  font-size: clamp(24px, 6vw, var(--text-figure));
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--accent-text);
   font-variant-numeric: tabular-nums;
 }
 .hero-value small {
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 400;
   color: var(--muted);
-  margin-left: 6px;
+  margin-left: 8px;
 }
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 8px 20px;
   padding: 12px 0 0;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   color: var(--muted);
+}
+/* Legend swatches repeat the line style, so the series never depend on colour alone. */
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .legend span::before {
   content: "";
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  margin-right: 6px;
-  background: var(--dot);
+  width: 16px;
+  border-top: 3px solid var(--dot);
 }
+.legend .dashed::before { border-top-style: dashed; border-top-width: 2px; }
 
 .stats {
   display: grid;
@@ -77,22 +80,21 @@
   gap: 12px;
   text-align: center;
 }
-.stat-label { font-size: 0.8rem; color: var(--muted); }
+.stat-label { font-size: var(--text-sm); color: var(--muted); }
 .stat-value {
-  font-weight: 650;
-  font-size: 0.98rem;
+  font-weight: 500;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .stat-value.green { color: var(--green-text); }
-.stat-value.blue { color: var(--blue); }
 
 .controls { padding: 16px var(--pad) 20px; }
 .sliders {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px 28px;
-  margin-top: 18px;
+  gap: 20px 32px;
+  margin-top: 20px;
 }
 /* Three slider columns get too tight on tablets: stack them. */
 @media (max-width: 860px) {
@@ -105,13 +107,24 @@
 .assumptions {
   margin: 16px var(--card-inset) 0;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 640px) {
-  .card { --pad: 14px; }
-  .card-view { padding: 14px 12px 12px; }
-  .card-view:has(.table-wrap) { padding: 10px 6px 4px; }
+  /* Title and button share the first row; the subtitle takes the full width under them. */
+  .page-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "title action" "sub sub";
+    align-items: center;
+    column-gap: 12px;
+  }
+  .page-header > div { display: contents; }
+  .page-header h1 { grid-area: title; margin: 0; font-size: 20px; }
+  .page-header p { grid-area: sub; margin-top: 4px; }
+  .page-header .share-button { grid-area: action; }
+  .card-view { padding: 16px 12px 12px; }
+  .card-view:has(.table-wrap) { padding: 8px 4px 4px; }
   .stats {
     grid-template-columns: 1fr;
     gap: 8px;

@@ -23,9 +23,9 @@ export function DataTable({ plan, years }: Props) {
         <thead>
           <tr>
             <th scope="col">Year</th>
-            <th scope="col">Total Contributions</th>
-            <th scope="col">Accumulated Returns</th>
-            <th scope="col">Total Balance</th>
+            <th scope="col">Total contributions</th>
+            <th scope="col">Accumulated returns</th>
+            <th scope="col">Total balance</th>
           </tr>
         </thead>
         <tbody>
