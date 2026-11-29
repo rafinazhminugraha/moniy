@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataTable } from "../components/DataTable";
 import { NumberField } from "../components/NumberField";
+import { SelectField } from "../components/SelectField";
 import { SavingsChart } from "../components/SavingsChart";
 import { SliderField, type TypedNumber } from "../components/SliderField";
 import { Switch } from "../components/Switch";
@@ -8,6 +9,7 @@ import { ViewToggle, type ViewOption } from "../components/ViewToggle";
 import type { ReturnMode } from "../lib/finance";
 import { planSavings } from "../lib/finance";
 import { formatBillions, formatMoneyWords, formatPercent, formatRate, formatRupiah } from "../lib/format";
+import { INSTRUMENTS, type InstrumentId, instrumentById } from "../lib/instruments";
 import { BILLION_UNITS, PERCENT_UNITS, YEAR_UNITS, parseWithUnit } from "../lib/numberInput";
 import {
   LIMITS,
@@ -17,6 +19,8 @@ import {
   readInputsFromSearch,
   stripInputParams,
   toPlanInput,
+  withCost,
+  withInstrument,
   type SavingsInputs,
 } from "../lib/savingsInputs";
 import { TARGET_SLIDER, sliderToTarget, targetToSlider } from "../lib/scales";
@@ -33,8 +37,9 @@ const MODE_OPTIONS: ReadonlyArray<ViewOption<ReturnMode>> = [
 ];
 
 const yearsLabel = (n: number) => `${n} ${n === 1 ? "yr" : "yrs"}`;
-const percentRange = (field: "rate" | "raise" | "inflation") =>
-  `${formatRate(LIMITS[field].min)} to ${formatRate(LIMITS[field].max)}`;
+type PercentField = "rate" | "raise" | "inflation" | "tax" | "fee" | "exit";
+const percentRange = (field: PercentField) => `${formatRate(LIMITS[field].min)} to ${formatRate(LIMITS[field].max)}`;
+const INSTRUMENT_OPTIONS = INSTRUMENTS.map((i) => ({ value: i.id, label: i.label }));
 
 // Typed boxes: the unit is shown next to the box, so people type only the number.
 const billions = (field: "target" | "saved", min: string): TypedNumber => ({
@@ -46,7 +51,7 @@ const billions = (field: "target" | "saved", min: string): TypedNumber => ({
   hint: "Type the amount in billions of rupiah, for example 24 or 1.5",
   invalidMessage: `Enter a number from ${min} to 1,000 (billion)`,
 });
-const percent = (field: "rate" | "raise" | "inflation", hint: string): TypedNumber => ({
+const percent = (field: PercentField, hint: string): TypedNumber => ({
   format: formatRate,
   parse: (text) => parseWithUnit(text, PERCENT_UNITS),
   isValid: (v) => isValid(field, v),
@@ -60,6 +65,9 @@ const SAVED = billions("saved", "0");
 const RATE = percent("rate", "Type the yearly return in percent, for example 6.5");
 const RAISE = percent("raise", "Type how much your monthly saving grows each year, in percent, for example 5");
 const INFLATION = percent("inflation", "Type the yearly inflation in percent, for example 3");
+const TAX = percent("tax", "Type the tax taken from each return payment, in percent, for example 20");
+const FEE = percent("fee", "Type the yearly fees as a percent of your balance, for example 0.5");
+const EXIT = percent("exit", "Type the one-time cost when you cash out, in percent, for example 0.1");
 const YEARS: Omit<TypedNumber, "unit"> = {
   format: (n) => String(n),
   parse: (text) => parseWithUnit(text, YEAR_UNITS),
@@ -87,6 +95,16 @@ export function SavingsCalculator() {
   );
 
   const plan = useMemo(() => planSavings(toPlanInput(inputs)), [inputs]);
+  const instrument = instrumentById(inputs.instrument);
+  const custom = inputs.instrument === "custom";
+  const hasCosts = plan.end.tax > 0 || plan.end.fee > 0;
+  const advancedRef = useRef<HTMLDetailsElement>(null);
+  const setInstrument = (id: InstrumentId) => {
+    setInputs((prev) => withInstrument(prev, id));
+    // Custom costs are set in Advanced: open it so the fields are right there.
+    if (id === "custom" && advancedRef.current) advancedRef.current.open = true;
+  };
+  const setCost = (patch: Partial<Pick<SavingsInputs, "tax" | "exit">>) => setInputs((prev) => withCost(prev, patch));
 
   const goalYear = new Date().getFullYear() + inputs.years;
   const onTrack = plan.monthly === 0;
@@ -165,6 +183,11 @@ export function SavingsCalculator() {
                 Your goal in {goalYear} money: {formatMoneyWords(plan.goal)}
               </p>
             )}
+            {inputs.exit > 0 && !onTrack && (
+              <p className="hero-sub">
+                Covers a {formatPercent(inputs.exit)} cost when you cash out, so you keep {formatMoneyWords(plan.keep)}.
+              </p>
+            )}
           </div>
           {notices.map((n) => (
             <p key={n} className="notice">
@@ -179,9 +202,21 @@ export function SavingsCalculator() {
             <div className="stat-value">{formatRupiah(plan.saved + plan.end.deposited)}</div>
           </div>
           <div className="stat">
-            <div className="stat-label">Total returns</div>
+            <div className="stat-label">{hasCosts ? "Returns after tax and fees" : "Total returns"}</div>
             <div className="stat-value green">{formatRupiah(plan.end.balance - plan.saved - plan.end.deposited)}</div>
           </div>
+          {plan.end.tax > 0 && (
+            <div className="stat">
+              <div className="stat-label">Tax paid</div>
+              <div className="stat-value">{formatRupiah(plan.end.tax)}</div>
+            </div>
+          )}
+          {plan.end.fee > 0 && (
+            <div className="stat">
+              <div className="stat-label">Fees paid</div>
+              <div className="stat-value">{formatRupiah(plan.end.fee)}</div>
+            </div>
+          )}
           <div className="stat">
             <div className="stat-label">Balance in {goalYear}</div>
             <div className="stat-value">{formatRupiah(plan.end.balance)}</div>
@@ -236,6 +271,17 @@ export function SavingsCalculator() {
               valueText={formatPercent(inputs.raise)}
               help="Raise your monthly saving once a year, for example when your salary goes up."
             />
+            <SelectField
+                label="Where you'll invest"
+                value={inputs.instrument}
+                options={INSTRUMENT_OPTIONS}
+                onChange={setInstrument}
+                help={
+                  custom
+                    ? `Your own tax ${formatPercent(inputs.tax)} and exit cost ${formatPercent(inputs.exit)}; change them under Advanced.`
+                    : instrument.note
+                }
+              />
             <SliderField
               {...RATE}
               label="Expected return"
@@ -247,7 +293,7 @@ export function SavingsCalculator() {
             />
           </div>
 
-          <details className="advanced">
+          <details className="advanced" ref={advancedRef}>
             <summary>Advanced</summary>
             <div className="fields">
               <NumberField
@@ -261,6 +307,31 @@ export function SavingsCalculator() {
                     ? "Indonesia's target is 2.5% ± 1%; 3% is a cautious middle."
                     : "Used when your goal is in today's prices."
                 }
+              />
+              <NumberField
+                {...TAX}
+                label="Tax on returns"
+                value={inputs.tax}
+                onChange={(tax) => setCost({ tax })}
+                help={
+                  custom
+                    ? "Final tax taken from each interest payment."
+                    : "Final tax taken from each interest payment. Set by your investment choice; changing it switches to Custom."
+                }
+              />
+              <NumberField
+                {...FEE}
+                label="Yearly fees"
+                value={inputs.fee}
+                onChange={(fee) => update({ fee })}
+                help="Only fees not already in your return, like a platform fee. If you pay zakat from this money, add 2.5%."
+              />
+              <NumberField
+                {...EXIT}
+                label="Exit cost"
+                value={inputs.exit}
+                onChange={(exit) => setCost({ exit })}
+                help="One-time cost when you cash out: tax on the sale value, buy-back spread or broker fee."
               />
               <ViewToggle
                 label="Return is quoted as"
@@ -276,7 +347,8 @@ export function SavingsCalculator() {
 
       <p className="assumptions">
         Assumes the same return every year and a deposit at the end of each month, rounded up to the whole rupiah.
-        Taxes, fees and costs are included only as set above. For illustration only, not financial advice.
+        Tax and costs follow your investment choice (Indonesian rules as of 30 Nov 2026) and your Advanced settings.
+        For illustration only, not financial advice.
       </p>
     </>
   );

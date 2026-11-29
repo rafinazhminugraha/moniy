@@ -50,7 +50,6 @@
     padding-left: 8px;
   }
   .table-wrap thead th:first-child { z-index: 2; }
-  .table-wrap .rp { display: none; }
 }
 
 .table-wrap td.cost { color: var(--muted); }
@@ -63,4 +62,29 @@
 .table-wrap tfoot th:first-child {
   position: static;
   text-align: right;
+}
+
+/* Caption, wrapping headers and a pinned Year column at every width, so a wide table stays readable. */
+.table-wrap caption {
+  caption-side: top;
+  padding: 0 0 8px;
+  text-align: left;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.table-wrap thead th {
+  white-space: normal;
+  vertical-align: bottom;
+  min-width: 96px;
+}
+.table-wrap thead th:first-child { min-width: 0; }
+.table-wrap th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+}
+.table-wrap thead th:first-child { z-index: 2; }
+@media (max-width: 640px) {
+  /* On phones, columns size to their numbers; headers wrap instead. */
+  .table-wrap thead th { min-width: 0; }
 }

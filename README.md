@@ -9,7 +9,8 @@ Live: https://moniy.vercel.app
 - Move the sliders or type the numbers; the answer is the monthly amount to save, already including everything you set.
 - **Goal in today's prices** (on by default): the goal is raised by inflation (3% a year by default), so it still buys the same things when you reach it.
 - **Already saved** and a **yearly increase in saving** (for example when your salary goes up).
-- **Advanced**: inflation, and whether the return is compound growth (fund returns) or a simple rate (deposits, bonds).
+- **Where you'll invest**: a preset per investment type (mutual fund, time deposit, government or corporate bonds, stocks, gold, P2P lending, crypto) fills the tax and exit cost Indonesian rules set for it. Presets live in `src/lib/instruments.ts` with their legal basis and date.
+- **Advanced**: inflation, tax on returns, yearly fees (only those not already in the return), exit cost, and whether the return is compound growth (fund returns) or a simple rate (deposits, bonds). Changing tax or exit cost by hand switches the preset to Custom.
 - **Chart** (deposits, balance and the goal; switch to today's money) and **Table** (year by year; extra columns appear only when they apply).
 - Typed boxes take only the number; the unit stays beside the box. A decimal comma (`24,5`) works too, so phone keypads in any locale are fine. Invalid entries are undone with a message.
 - Links shared earlier still open with their values (`/?t=4B&r=16.1&y=20` or `?target=…&rate=…&years=…`).

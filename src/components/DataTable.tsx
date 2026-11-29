@@ -13,13 +13,8 @@ interface Props {
   exitPct: number;
 }
 
-/** "Rp " is hidden on narrow screens so the columns fit. */
-const Rp = ({ value }: { value: number }) => (
-  <>
-    <span className="rp">Rp </span>
-    {formatNumber(value)}
-  </>
-);
+/** Amounts without "Rp" so the columns fit; the caption says they are rupiah. */
+const Rp = ({ value }: { value: number }) => <>{formatNumber(value)}</>;
 
 interface Column {
   key: string;
@@ -50,7 +45,7 @@ export function DataTable({ plan, years, showMonthly, todayInflationPct, exitPct
       ? [
           {
             key: "today",
-            label: "Balance in today's money",
+            label: "In today's money",
             cell: (p: MonthPoint, year: number) => p.balance / Math.pow(1 + todayInflationPct / 100, year),
             className: "muted",
           },
@@ -61,6 +56,7 @@ export function DataTable({ plan, years, showMonthly, todayInflationPct, exitPct
   return (
     <div className="table-wrap" tabIndex={0} aria-label="Yearly breakdown table">
       <table>
+        <caption>Amounts in rupiah</caption>
         <thead>
           <tr>
             <th scope="col">Year</th>
