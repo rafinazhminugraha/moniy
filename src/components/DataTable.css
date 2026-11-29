@@ -52,3 +52,15 @@
   .table-wrap thead th:first-child { z-index: 2; }
   .table-wrap .rp { display: none; }
 }
+
+.table-wrap td.cost { color: var(--muted); }
+.table-wrap tfoot th,
+.table-wrap tfoot td {
+  border-top: 1px solid var(--border);
+  font-weight: 500;
+}
+.table-wrap tfoot th { text-align: right; }
+.table-wrap tfoot th:first-child {
+  position: static;
+  text-align: right;
+}

@@ -1,0 +1,27 @@
+/* Shared layout for every input field: label, control line, helper, error. */
+.field > label,
+.field-label {
+  display: block;
+  font-size: var(--text-md);
+  margin-bottom: 12px;
+}
+.field-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.field-help {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.field-error {
+  margin: 8px 0 0;
+  color: var(--red);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  /* A 44px slider already adds air around its 4px track. */
+  .field.has-slider > label { margin-bottom: 4px; }
+}

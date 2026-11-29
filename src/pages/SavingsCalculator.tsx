@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DataTable } from "../components/DataTable";
+import { NumberField } from "../components/NumberField";
 import { SavingsChart } from "../components/SavingsChart";
-import { SliderField } from "../components/SliderField";
+import { SliderField, type TypedNumber } from "../components/SliderField";
+import { Switch } from "../components/Switch";
 import { ViewToggle, type ViewOption } from "../components/ViewToggle";
+import type { ReturnMode } from "../lib/finance";
 import { planSavings } from "../lib/finance";
-import { formatBillions, formatPercent, formatRate, formatRupiah } from "../lib/format";
+import { formatBillions, formatMoneyWords, formatPercent, formatRate, formatRupiah } from "../lib/format";
 import { BILLION_UNITS, PERCENT_UNITS, YEAR_UNITS, parseWithUnit } from "../lib/numberInput";
 import {
   LIMITS,
   hasInputParams,
-  isValidRate,
-  isValidTarget,
-  isValidYears,
+  isValid,
   normalizeInputs,
   readInputsFromSearch,
   stripInputParams,
+  toPlanInput,
   type SavingsInputs,
 } from "../lib/savingsInputs";
 import { TARGET_SLIDER, sliderToTarget, targetToSlider } from "../lib/scales";
@@ -25,26 +27,54 @@ const VIEW_OPTIONS: ReadonlyArray<ViewOption<View>> = [
   { value: "chart", label: "Chart" },
   { value: "table", label: "Table" },
 ];
+const MODE_OPTIONS: ReadonlyArray<ViewOption<ReturnMode>> = [
+  { value: "compound", label: "Compound growth" },
+  { value: "simple", label: "Simple rate" },
+];
 
 const yearsLabel = (n: number) => `${n} ${n === 1 ? "yr" : "yrs"}`;
+const percentRange = (field: "rate" | "raise" | "inflation") =>
+  `${formatRate(LIMITS[field].min)} to ${formatRate(LIMITS[field].max)}`;
 
 // Typed boxes: the unit is shown next to the box, so people type only the number.
-const TARGET_SCALE = {
-  min: 0,
-  max: TARGET_SLIDER.steps,
-  step: 1,
-  toPosition: targetToSlider,
-  fromPosition: sliderToTarget,
+const billions = (field: "target" | "saved", min: string): TypedNumber => ({
+  format: formatBillions,
+  parse: (text) => Math.round(parseWithUnit(text, BILLION_UNITS) * 1e9),
+  isValid: (v) => isValid(field, v),
+  unit: "B",
+  inputMode: "decimal",
+  hint: "Type the amount in billions of rupiah, for example 24 or 1.5",
+  invalidMessage: `Enter a number from ${min} to 1,000 (billion)`,
+});
+const percent = (field: "rate" | "raise" | "inflation", hint: string): TypedNumber => ({
+  format: formatRate,
+  parse: (text) => parseWithUnit(text, PERCENT_UNITS),
+  isValid: (v) => isValid(field, v),
+  unit: "%",
+  inputMode: "decimal",
+  hint,
+  invalidMessage: `Enter a number from ${percentRange(field)}`,
+});
+const TARGET = billions("target", "0.001");
+const SAVED = billions("saved", "0");
+const RATE = percent("rate", "Type the yearly return in percent, for example 6.5");
+const RAISE = percent("raise", "Type how much your monthly saving grows each year, in percent, for example 5");
+const INFLATION = percent("inflation", "Type the yearly inflation in percent, for example 3");
+const YEARS: Omit<TypedNumber, "unit"> = {
+  format: (n) => String(n),
+  parse: (text) => parseWithUnit(text, YEAR_UNITS),
+  isValid: (v) => isValid("years", v),
+  inputMode: "numeric",
+  hint: "Type the number of years, for example 20",
+  invalidMessage: "Enter a whole number of years from 1 to 50",
 };
-const parseTarget = (text: string) => Math.round(parseWithUnit(text, BILLION_UNITS) * 1e9);
-const parseRate = (text: string) => parseWithUnit(text, PERCENT_UNITS);
-const parseYears = (text: string) => parseWithUnit(text, YEAR_UNITS);
-const formatYears = (n: number) => String(n);
+const TARGET_SCALE = { min: 0, max: TARGET_SLIDER.steps, step: 1, toPosition: targetToSlider, fromPosition: sliderToTarget };
 
 export function SavingsCalculator() {
   // Read values from a previously shared link once on load, then keep the address bar clean.
   const [inputs, setInputs] = useState<SavingsInputs>(() => readInputsFromSearch(window.location.search));
   const [view, setView] = useState<View>("chart");
+  const [todayMoney, setTodayMoney] = useState(false);
 
   useEffect(() => {
     const { pathname, search, hash } = window.location;
@@ -56,10 +86,20 @@ export function SavingsCalculator() {
     [],
   );
 
-  const plan = useMemo(
-    () => planSavings({ target: inputs.target, annualRatePct: inputs.rate, years: inputs.years }),
-    [inputs],
-  );
+  const plan = useMemo(() => planSavings(toPlanInput(inputs)), [inputs]);
+
+  const goalYear = new Date().getFullYear() + inputs.years;
+  const onTrack = plan.monthly === 0;
+  const rising = inputs.raise > 0 && !onTrack;
+  const showTodayMoney = inputs.todayPrices && todayMoney && view === "chart";
+  const notices = [
+    plan.netMonthlyFactor < 1 && "Your costs are higher than your return, so your balance shrinks between deposits.",
+    inputs.tax >= 100 && inputs.rate > 0 && "All returns go to tax.",
+    inputs.todayPrices &&
+      inputs.inflation > 0 &&
+      plan.netYearlyGrowth * 100 < inputs.inflation &&
+      "Your money grows slower than prices, so you are saving more than the goal's value today.",
+  ].filter((n): n is string => Boolean(n));
 
   return (
     <>
@@ -70,98 +110,173 @@ export function SavingsCalculator() {
 
       <main className="card">
         <section className="card-view" aria-label={view === "chart" ? "Growth chart" : "Yearly breakdown"}>
+          <div className="view-toolbar">
+            <ViewToggle label="View" hideLabel compact options={VIEW_OPTIONS} value={view} onChange={setView} />
+            {inputs.todayPrices && view === "chart" && (
+              <Switch inline label="Today's money" checked={todayMoney} onChange={setTodayMoney} />
+            )}
+          </div>
           {view === "chart" ? (
-            <SavingsChart plan={plan} years={inputs.years} target={inputs.target} />
+            <>
+              <SavingsChart plan={plan} years={inputs.years} inflationPct={inputs.inflation} todayMoney={showTodayMoney} />
+              <div className="legend">
+                <span className="dashed" style={{ "--dot": "var(--blue)" } as React.CSSProperties}>
+                  Total deposited
+                </span>
+                <span style={{ "--dot": "var(--green)" } as React.CSSProperties}>Balance</span>
+                <span className="dotted" style={{ "--dot": "var(--muted)" } as React.CSSProperties}>
+                  Goal
+                </span>
+              </div>
+            </>
           ) : (
-            <DataTable plan={plan} years={inputs.years} />
+            <DataTable
+              plan={plan}
+              years={inputs.years}
+              showMonthly={inputs.raise > 0}
+              todayInflationPct={inputs.todayPrices ? inputs.inflation : null}
+              exitPct={inputs.exit}
+            />
           )}
         </section>
 
-        <section className="card-section result">
-          <div className="hero" aria-live="polite">
-            <div className="hero-label">Required monthly savings</div>
+        <section className="card-section result" aria-live="polite">
+          <div className="hero">
+            <div className="hero-label">
+              {onTrack ? "You're already on track" : rising ? "Start by saving" : "Save every month"}
+            </div>
             <div className="hero-value">
               {formatRupiah(plan.monthly)}
               <small>/ month</small>
             </div>
+            {onTrack && (
+              <p className="hero-sub">
+                {formatMoneyWords(plan.saved)} already saved grows to {formatMoneyWords(plan.savedGrowsTo)} by {goalYear}.
+              </p>
+            )}
+            {rising && (
+              <p className="hero-sub">
+                Then {formatPercent(inputs.raise)} more each year, up to {formatRupiah(plan.lastMonthly)} a month in year{" "}
+                {inputs.years}.
+              </p>
+            )}
+            {inputs.todayPrices && (
+              <p className="hero-sub">
+                Your goal in {goalYear} money: {formatMoneyWords(plan.goal)}
+              </p>
+            )}
           </div>
-          <div className="legend">
-            <span className="dashed" style={{ "--dot": "var(--blue)" } as React.CSSProperties}>
-              Total contributions
-            </span>
-            <span style={{ "--dot": "var(--green)" } as React.CSSProperties}>Total balance</span>
-          </div>
+          {notices.map((n) => (
+            <p key={n} className="notice">
+              {n}
+            </p>
+          ))}
         </section>
 
         <section className="card-section stats">
           <div className="stat">
-            <div className="stat-label">Total contributions</div>
-            <div className="stat-value">{formatRupiah(plan.totalPrincipal)}</div>
+            <div className="stat-label">Total deposited</div>
+            <div className="stat-value">{formatRupiah(plan.saved + plan.end.deposited)}</div>
           </div>
           <div className="stat">
             <div className="stat-label">Total returns</div>
-            <div className="stat-value green">{formatRupiah(plan.totalGain)}</div>
+            <div className="stat-value green">{formatRupiah(plan.end.balance - plan.saved - plan.end.deposited)}</div>
           </div>
           <div className="stat">
-            <div className="stat-label">Target</div>
-            <div className="stat-value">{formatRupiah(inputs.target)}</div>
+            <div className="stat-label">Balance in {goalYear}</div>
+            <div className="stat-value">{formatRupiah(plan.end.balance)}</div>
           </div>
         </section>
 
-        <section className="card-section controls">
-          <ViewToggle label="View" options={VIEW_OPTIONS} value={view} onChange={setView} />
-
-          <div className="sliders">
+        <section className="card-section controls" aria-label="Your plan">
+          <div className="fields">
             <SliderField
-              label="Target amount (IDR)"
+              {...TARGET}
+              label="Goal amount (IDR)"
               value={inputs.target}
               onChange={(target) => update({ target })}
               slider={TARGET_SCALE}
-              format={formatBillions}
-              parse={parseTarget}
-              isValid={isValidTarget}
-              unit="B"
-              inputMode="decimal"
               valueText={formatRupiah(inputs.target)}
-              hint="Type the amount in billions of rupiah, for example 24 or 1.5"
-              invalidMessage="Enter a number from 0.001 to 1,000 (billion)"
+              help={`= ${formatRupiah(inputs.target)}${inputs.todayPrices ? " in today's prices" : ` in ${goalYear}`}`}
+            >
+              <Switch
+                label="Goal is in today's prices"
+                checked={inputs.todayPrices}
+                onChange={(todayPrices) => update({ todayPrices })}
+                help={
+                  inputs.todayPrices
+                    ? `We raise your goal by inflation (${formatPercent(inputs.inflation)} a year) so it buys what ${formatMoneyWords(inputs.target)} buys today.`
+                    : `Your goal is the exact amount you need in ${goalYear}.`
+                }
+              />
+            </SliderField>
+            <SliderField
+              {...YEARS}
+              label="Years to goal"
+              value={inputs.years}
+              onChange={(years) => update({ years })}
+              slider={LIMITS.years}
+              unit={inputs.years === 1 ? "yr" : "yrs"}
+              valueText={yearsLabel(inputs.years)}
+              help={`When you need the money: ${goalYear}.`}
+            />
+            <NumberField
+              {...SAVED}
+              label="Already saved (IDR)"
+              value={inputs.saved}
+              onChange={(saved) => update({ saved })}
+              help="Money you've already put aside for this goal."
             />
             <SliderField
-              label="Annual return"
+              {...RAISE}
+              label="Yearly increase in saving"
+              value={inputs.raise}
+              onChange={(raise) => update({ raise })}
+              slider={LIMITS.raise}
+              valueText={formatPercent(inputs.raise)}
+              help="Raise your monthly saving once a year, for example when your salary goes up."
+            />
+            <SliderField
+              {...RATE}
+              label="Expected return"
               value={inputs.rate}
               onChange={(rate) => update({ rate })}
               slider={LIMITS.rate}
-              format={formatRate}
-              parse={parseRate}
-              isValid={isValidRate}
-              unit="%"
-              inputMode="decimal"
-              valueText={formatPercent(inputs.rate)}
-              hint="Type the yearly return in percent, for example 6.5"
-              invalidMessage="Enter a number from 0 to 20"
-            />
-            <SliderField
-              label="Investment period"
-              value={inputs.years}
-              onChange={(years) => update({ years })}
-              slider={{ ...LIMITS.years, step: 1 }}
-              format={formatYears}
-              parse={parseYears}
-              isValid={isValidYears}
-              unit={inputs.years === 1 ? "yr" : "yrs"}
-              inputMode="numeric"
-              valueText={yearsLabel(inputs.years)}
-              hint="Type the number of years, for example 20"
-              invalidMessage="Enter a whole number of years from 1 to 50"
+              valueText={`${formatPercent(inputs.rate)} a year`}
+              help="Average yearly growth. For a mutual fund, use its annualized return; it already includes the fund's fees."
             />
           </div>
+
+          <details className="advanced">
+            <summary>Advanced</summary>
+            <div className="fields">
+              <NumberField
+                {...INFLATION}
+                label="Inflation"
+                value={inputs.inflation}
+                onChange={(inflation) => update({ inflation })}
+                disabled={!inputs.todayPrices}
+                help={
+                  inputs.todayPrices
+                    ? "Indonesia's target is 2.5% ± 1%; 3% is a cautious middle."
+                    : "Used when your goal is in today's prices."
+                }
+              />
+              <ViewToggle
+                label="Return is quoted as"
+                options={MODE_OPTIONS}
+                value={inputs.returnMode}
+                onChange={(returnMode) => update({ returnMode })}
+                help="Fund returns are compound growth. Deposit and bond rates are usually a simple rate, paid monthly."
+              />
+            </div>
+          </details>
         </section>
       </main>
 
       <p className="assumptions">
-        Assumes a fixed deposit at the end of each month (rounded up to the nearest rupiah), with the annual return
-        split evenly across months (annual / 12) and compounded monthly. Taxes, fees and inflation are not included.
-        For illustration only, not financial advice.
+        Assumes the same return every year and a deposit at the end of each month, rounded up to the whole rupiah.
+        Taxes, fees and costs are included only as set above. For illustration only, not financial advice.
       </p>
     </>
   );

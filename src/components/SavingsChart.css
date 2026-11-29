@@ -58,3 +58,19 @@
 @media (max-width: 640px) {
   .chart { height: 260px; }
 }
+
+/* The goal: a quiet dotted line with its label, so the target is visible without a legend. */
+.chart .goal-line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.chart .goal-label {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.tip .tip-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}

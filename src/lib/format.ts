@@ -22,6 +22,19 @@ export const formatPercent = (v: number): string => `${formatRate(v)}%`;
 /** Rupiah shown in billions for the typed target box: 24e9 -> "24", 24567890123 -> "24.568", 1e12 -> "1,000". */
 export const formatBillions = (v: number): string => nf3.format(v / 1e9);
 
+/**
+ * Rupiah in words for sentences: 43346669632 -> "Rp 43.35 billion", 750e6 -> "Rp 750 million".
+ * Non-breaking spaces keep the amount on one line.
+ */
+export function formatMoneyWords(v: number): string {
+  const abs = Math.abs(v);
+  const words = (n: number, unit: string) => `Rp\u00a0${nf2.format(n)}\u00a0${unit}`;
+  if (abs >= 1e12) return words(v / 1e12, "trillion");
+  if (abs >= 1e9) return words(v / 1e9, "billion");
+  if (abs >= 1e6) return words(v / 1e6, "million");
+  return `Rp\u00a0${formatNumber(v)}`;
+}
+
 /** Short scale, largest first. */
 const SHORT_SCALE: ReadonlyArray<readonly [number, string]> = [
   [1e12, "T"],

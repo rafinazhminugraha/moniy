@@ -40,3 +40,13 @@
 @media (max-width: 640px), (pointer: coarse) {
   .segmented button { min-height: var(--tap); }
 }
+
+/* Compact: sits in the chart's toolbar, sized to its labels. */
+.segmented-field.compact .segmented {
+  display: inline-grid;
+  min-width: 200px;
+}
+.segmented-field.compact .segmented button { min-height: 32px; padding: 0 16px; }
+@media (max-width: 640px), (pointer: coarse) {
+  .segmented-field.compact .segmented button { min-height: var(--tap); }
+}

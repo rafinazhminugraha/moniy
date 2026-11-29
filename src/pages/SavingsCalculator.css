@@ -69,6 +69,32 @@
   border-top: 3px solid var(--dot);
 }
 .legend .dashed::before { border-top-style: dashed; border-top-width: 2px; }
+.legend .dotted::before { border-top-style: dotted; border-top-width: 2px; }
+
+/* Chart/Table switch and the today's-money switch, above the chart. */
+.view-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.hero-sub {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.hero-sub + .hero-sub { margin-top: 4px; }
+/* A plain-language warning about the inputs; quiet, but set apart from the result. */
+.notice {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--muted);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
 
 .stats {
   display: grid;
@@ -91,18 +117,51 @@
 .stat-value.green { color: var(--green-text); }
 
 .controls { padding-bottom: calc(var(--space-group) + 4px); }
-.sliders {
+/* Inputs in two columns, in reading order; one column on tablets and phones. */
+.fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-group) 32px;
-  margin-top: var(--space-group);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-group) 40px;
 }
-/* Three slider columns get too tight on tablets: stack them. */
 @media (max-width: 860px) {
-  .sliders {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-group);
-  }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Advanced settings: closed by default, opened with one tap. */
+.advanced {
+  margin-top: var(--space-group);
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.advanced summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--muted);
+  font-size: var(--text-md);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-control);
+  transition: color var(--dur-fast) var(--ease);
+}
+.advanced summary::-webkit-details-marker { display: none; }
+.advanced summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.advanced[open] summary::before { transform: rotate(45deg); }
+.advanced summary:hover { color: var(--text); }
+.advanced summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.advanced > .fields { margin-top: 16px; }
+@media (max-width: 640px), (pointer: coarse) {
+  .advanced summary { min-height: var(--tap); }
 }
 
 .assumptions {

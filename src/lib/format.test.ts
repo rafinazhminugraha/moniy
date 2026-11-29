@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBillions, formatPercent, formatRupiah, formatShort, parseAmount, toInt } from "./format";
+import { formatBillions, formatMoneyWords, formatPercent, formatRupiah, formatShort, parseAmount, toInt } from "./format";
 
 describe("parseAmount", () => {
   it.each([
@@ -66,6 +66,15 @@ describe("formatting", () => {
     expect(formatPercent(6.2)).toBe("6.2%");
     expect(formatPercent(6.25)).toBe("6.25%");
     expect(formatPercent(0)).toBe("0%");
+  });
+
+  it("formats money in words", () => {
+    const nb = (s: string) => s.replace(/ /g, "\u00a0");
+    expect(formatMoneyWords(43_346_669_632)).toBe(nb("Rp 43.35 billion"));
+    expect(formatMoneyWords(24e9)).toBe(nb("Rp 24 billion"));
+    expect(formatMoneyWords(750e6)).toBe(nb("Rp 750 million"));
+    expect(formatMoneyWords(1.5e12)).toBe(nb("Rp 1.5 trillion"));
+    expect(formatMoneyWords(950_000)).toBe(nb("Rp 950,000"));
   });
 
   it("formats billions for the target box", () => {
