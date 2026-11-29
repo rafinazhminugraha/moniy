@@ -1,7 +1,7 @@
 .field label {
   display: block;
   font-size: var(--text-md);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 .field-line {
   display: flex;
@@ -117,6 +117,8 @@ input[type="range"]:focus-visible {
 /* Phones and touch screens: 44px tap targets (the visible track stays 4px). */
 @media (max-width: 640px), (pointer: coarse) {
   input[type="range"] { height: var(--tap); }
+  /* The 44px slider already adds air around its 4px track. */
+  .field label { margin-bottom: 4px; }
   .number-box { min-height: var(--tap); }
   /* 16px stops iOS Safari from zooming in when the box gets focus. */
   .number-box input { font-size: 16px; }

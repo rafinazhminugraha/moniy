@@ -21,22 +21,22 @@
   box-shadow: var(--shadow);
   overflow: hidden;
 }
-.card-view { padding: var(--pad) var(--pad) 16px; }
+.card-view { padding: var(--pad) var(--pad) var(--space-group); }
 .card-section {
   border-top: 1px solid var(--border);
-  padding: 16px var(--pad);
+  padding: var(--space-group) var(--pad);
 }
 
 .hero {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-box);
-  padding: 20px 16px;
+  padding: 24px 16px;
   text-align: center;
 }
 .hero-label { color: var(--muted); font-size: var(--text-sm); }
 .hero-value {
-  margin-top: 4px;
+  margin-top: 8px;
   font-size: clamp(24px, 6vw, var(--text-figure));
   line-height: 1.2;
   font-weight: 600;
@@ -53,7 +53,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  padding: 12px 0 0;
+  padding: 16px 0 0;
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -76,6 +76,11 @@
   gap: 12px;
   text-align: center;
 }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .stat-label { font-size: var(--text-sm); color: var(--muted); }
 .stat-value {
   font-weight: 500;
@@ -85,37 +90,37 @@
 }
 .stat-value.green { color: var(--green-text); }
 
-.controls { padding: 16px var(--pad) 20px; }
+.controls { padding-bottom: calc(var(--space-group) + 4px); }
 .sliders {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px 32px;
-  margin-top: 20px;
+  gap: var(--space-group) 32px;
+  margin-top: var(--space-group);
 }
 /* Three slider columns get too tight on tablets: stack them. */
 @media (max-width: 860px) {
   .sliders {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-group);
   }
 }
 
 .assumptions {
-  margin: 16px var(--card-inset) 0;
+  margin: 20px var(--card-inset) 0;
   color: var(--muted);
   font-size: var(--text-xs);
 }
 
 @media (max-width: 640px) {
-  .card-view { padding: 16px 12px 12px; }
+  .card-view { padding: 16px 12px var(--space-group); }
   .card-view:has(.table-wrap) { padding: 8px 4px 4px; }
   .stats {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 12px;
     text-align: left;
   }
   .stat {
-    display: flex;
+    flex-direction: row;
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;

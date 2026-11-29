@@ -1,6 +1,6 @@
 .section-label {
   font-size: var(--text-md);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 .segmented {
   display: grid;

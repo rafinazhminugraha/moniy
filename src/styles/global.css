@@ -19,6 +19,8 @@
   /* Card padding, and border + padding so text outside the card lines up with the text inside it. */
   --pad: 20px;
   --card-inset: 21px;
+  /* Vertical rhythm: space between groups is always larger than space inside a group. */
+  --space-group: 24px;
   --tap: 44px;
 
   /* Type scale */
@@ -45,6 +47,7 @@
   :root {
     --pad: 16px;
     --card-inset: 17px;
+    --space-group: 20px;
   }
 }
 
