@@ -1,0 +1,89 @@
+.field label {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+.field-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.readout,
+.amount-input {
+  flex: 0 0 80px;
+  width: 80px;
+  padding: 2px 4px;
+  text-align: right;
+  font: inherit;
+  font-weight: 650;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--blue) var(--fill, 50%), var(--track) var(--fill, 50%));
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--track);
+}
+input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--blue);
+  margin-top: -7px;
+  border: 0;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 0;
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.readout { display: block; }
+.amount-input { background: transparent; }
+.amount-input:hover { border-color: var(--border); }
+.amount-input:focus {
+  outline: none;
+  border-color: var(--blue);
+  background: var(--panel);
+}
+.amount-input.rejected {
+  border-color: var(--red);
+  animation: amount-shake 0.3s;
+}
+@keyframes amount-shake {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}

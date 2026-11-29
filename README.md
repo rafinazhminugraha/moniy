@@ -1,30 +1,69 @@
 # Moniy
 
-Kalkulator Tabungan
+A savings calculator: how much you need to save each month to reach a target amount, given an annual return and an investment period.
 
-Web app satu halaman untuk menghitung berapa yang perlu ditabung tiap bulan agar mencapai target dana, berdasarkan imbal hasil tahunan dan jangka waktu investasi.
+Live: https://moniy.vercel.app
 
-- Mode **Grafik** (pokok vs saldo, hover/tap untuk detail per tahun) dan **Tabel Data** per tahun.
-- Target dana bisa digeser (skala logaritmik, 10 jt sampai 100 M) atau diketik langsung, contoh `24M`, `500jt`, `1,5M`, `1.5M`, `24.000.000` (minimal 100 rb).
-- Pengaturan tersimpan di URL, jadi link bisa dibagikan, contoh `?target=24000000000&rate=6.2&years=20`.
-- Responsif, mengikuti tema terang/gelap perangkat, tanpa dependency dan tanpa build step.
+## Features
 
-## Rumus
+- **Chart** view (contributions vs. balance; hover or tap for any year) and **Table** view (year-by-year breakdown).
+- Target amount via a log-scale slider (10M to 100B) or typed directly: `24B`, `500M`, `1.5B`, `750k`, `24,000,000` (min 100K, max 1,000T).
+- **Copy link** button creates a short shareable link such as `/?t=4B&r=16.1&y=20`. The address bar itself stays clean. Older `?target=…&rate=…&years=…` links still work.
+- Responsive layout capped at 880px wide, and it follows the device's light or dark theme.
 
-Setoran tetap `P` di akhir tiap bulan, bunga bulanan `r = imbal hasil tahunan / 12`, `n = tahun × 12`:
+## The math
+
+Fixed deposit `P` at the end of each month, monthly rate `r = annual return / 12`, `n = years × 12`:
 
 ```
-P = Target × r / ((1 + r)^n − 1)      (jika r = 0: P = Target / n)
+P = Target × r / ((1 + r)^n − 1)      (when r = 0: P = Target / n)
 ```
 
-`P` dibulatkan ke atas ke rupiah penuh, jadi nominal yang ditampilkan adalah yang benar-benar disetor dan saldo akhir tidak pernah di bawah target. Di tabel, `Total Tabungan + Akumulasi Hasil = Total Saldo` selalu pas sampai rupiah terakhir.
+- `(1 + r)^n − 1` is computed as `expm1(n · log1p(r))` so it stays precise for very small rates.
+- `P` is rounded **up** to a whole rupiah, so the amount shown is what you actually deposit and the final balance never ends below the target.
+- In every table row, `Total Contributions + Accumulated Returns = Total Balance` holds exactly.
 
-Belum memperhitungkan pajak, biaya, maupun inflasi. Hanya simulasi, bukan saran keuangan.
+Taxes, fees and inflation are not included. For illustration only, not financial advice.
 
-## Menjalankan lokal
+## Development
 
-Buka `index.html` langsung di browser. Tidak perlu install apa pun.
+Requires Node 22.12+ (Node 24 recommended). Use npm 11 or later for `npm install`: npm 10 has a resolver bug with Vitest's peer dependencies (`npm ci` works on either).
 
-## Hosting
+```bash
+npm install
+```
 
-Di-host gratis lewat GitHub Pages dari branch `main` (root). Setiap push ke `main` otomatis memperbarui situs.
+```bash
+npm run dev
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+`npm run build` type-checks (`tsc --noEmit`) and then builds to `dist/`.
+
+## Project structure
+
+```
+src/
+  lib/                    Pure logic, unit-tested with Vitest
+    finance.ts            Savings plan math
+    format.ts             Number formatting and amount parsing
+    savingsInputs.ts      Input limits, normalization, share links
+    scales.ts             Log-scale target slider and chart axes
+  components/             Reusable UI (chart, table, slider, toggle, share button)
+  hooks/                  React hooks
+  pages/                  One component per tool (SavingsCalculator)
+  styles/global.css       Theme tokens and base layout
+```
+
+To add a new tool, put its logic in `src/lib` with tests and its page in `src/pages`, then render it from `App.tsx` (add a router once there is more than one page).
+
+## Deployment
+
+Hosted on Vercel. Every push to `main` deploys automatically (see `vercel.json`).

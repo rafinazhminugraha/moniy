@@ -1,0 +1,76 @@
+:root {
+  --bg: #16171a;
+  --card: #222327;
+  --panel: #2a2b30;
+  --border: #34363c;
+  --text: #e8e9ec;
+  --muted: #9a9ca3;
+  --grid: #2f3136;
+  --blue: #3b7bf6;
+  --blue-soft: rgba(59, 123, 246, 0.14);
+  --green: #2fa95a;
+  --green-text: #3cc06a;
+  --green-soft: rgba(47, 169, 90, 0.1);
+  --red: #ef5350;
+  --track: #3a3c42;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --panel: #f6f7f9;
+    --border: #e3e5e9;
+    --text: #1b1d21;
+    --muted: #6a6e76;
+    --grid: #eceef1;
+    --blue: #2563eb;
+    --blue-soft: rgba(37, 99, 235, 0.1);
+    --green: #16a34a;
+    --green-text: #15803d;
+    --green-soft: rgba(22, 163, 74, 0.1);
+    --red: #dc2626;
+    --track: #d9dce1;
+    --shadow: 0 10px 30px rgba(20, 24, 31, 0.08);
+    color-scheme: light;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Content never grows wider than this, even on ultra-wide screens. */
+.app {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 16px 40px;
+}
+
+@media (max-width: 640px) {
+  .app { padding-top: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
