@@ -26,6 +26,10 @@ P = Target × r / ((1 + r)^n − 1)      (when r = 0: P = Target / n)
 
 Taxes, fees and inflation are not included. For illustration only, not financial advice.
 
+## Research
+
+- [Calculator inputs research (Nov 30, 2026)](docs/research/2026-11-30-calculator-inputs.md): which factors change the monthly amount (tax per instrument in Indonesia, fees, inflation, starting balance, rising deposits), the recommended inputs, the full math and worked test cases. Written in Indonesian; sources and dates are listed in the document.
+
 ## Development
 
 Requires Node 22.12+ (Node 24 recommended). Use npm 11 or later for `npm install`: npm 10 has a resolver bug with Vitest's peer dependencies (`npm ci` works on either).
