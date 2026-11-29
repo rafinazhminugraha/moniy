@@ -8,7 +8,7 @@ Live: https://moniy.vercel.app
 
 - **Chart** view (contributions vs. balance; hover or tap for any year) and **Table** view (year-by-year breakdown).
 - Target amount via a log-scale slider (10M to 100B) or typed directly: `24B`, `500M`, `1.5B`, `750k`, `24,000,000` (min 100K, max 1,000T).
-- **Copy link** button creates a short shareable link such as `/?t=4B&r=16.1&y=20`. The address bar itself stays clean. Older `?target=…&rate=…&years=…` links still work.
+- Links shared earlier still open with their values (`/?t=4B&r=16.1&y=20` or `?target=…&rate=…&years=…`); the address bar then stays clean.
 - Responsive layout capped at 880px wide, and it follows the device's light or dark theme.
 - iOS-style type: Apple's SF Pro on Safari and iOS, and Inter (its closest open look-alike, bundled with the app) everywhere else.
 

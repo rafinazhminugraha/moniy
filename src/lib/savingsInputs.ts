@@ -45,9 +45,9 @@ export function normalizeInputs(raw: Partial<Record<keyof SavingsInputs, number>
   };
 }
 
-// ---------- Share links ----------
-// Short keys keep links readable: /?t=4B&r=16.1&y=20
-// The long keys (target/rate/years/view) are still read so older links keep working.
+// ---------- Links ----------
+// Values in the query string are read once on load, so links shared earlier keep working:
+// short keys (/?t=4B&r=16.1&y=20) and the original long keys (target/rate/years/view).
 const KEYS = { target: ["t", "target"], rate: ["r", "rate"], years: ["y", "years"] } as const;
 const ALL_KEYS = ["t", "target", "r", "rate", "y", "years", "view"];
 
@@ -84,31 +84,4 @@ export function stripInputParams(search: string): string {
   for (const key of ALL_KEYS) params.delete(key);
   const rest = params.toString();
   return rest ? `?${rest}` : "";
-}
-
-const URL_UNITS: ReadonlyArray<readonly [number, string]> = [
-  [1e12, "T"],
-  [1e9, "B"],
-  [1e6, "M"],
-  [1e3, "K"],
-];
-
-/** 4000000000 -> "4B", 1500000000 -> "1.5B", 500000000 -> "500M"; falls back to plain digits if not exact. */
-export function encodeTarget(target: number): string {
-  const whole = Math.round(target);
-  for (const [size, unit] of URL_UNITS) {
-    if (whole < size) continue;
-    const candidate = `${Math.round((whole / size) * 100) / 100}${unit}`;
-    if (parseAmount(candidate) === whole) return candidate;
-  }
-  return String(whole);
-}
-
-export function buildShareUrl(base: string, inputs: SavingsInputs): string {
-  const params = new URLSearchParams({
-    t: encodeTarget(inputs.target),
-    r: String(inputs.rate),
-    y: String(inputs.years),
-  });
-  return `${base}?${params.toString()}`;
 }

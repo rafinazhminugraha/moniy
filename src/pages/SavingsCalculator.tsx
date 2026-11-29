@@ -2,14 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AmountInput } from "../components/AmountInput";
 import { DataTable } from "../components/DataTable";
 import { SavingsChart } from "../components/SavingsChart";
-import { ShareButton } from "../components/ShareButton";
 import { Readout, SliderField } from "../components/SliderField";
 import { ViewToggle, type ViewOption } from "../components/ViewToggle";
 import { planSavings } from "../lib/finance";
 import { formatPercent, formatRupiah } from "../lib/format";
 import {
   LIMITS,
-  buildShareUrl,
   hasInputParams,
   isValidTarget,
   normalizeInputs,
@@ -29,7 +27,7 @@ const VIEW_OPTIONS: ReadonlyArray<ViewOption<View>> = [
 const yearsLabel = (n: number) => `${n} ${n === 1 ? "yr" : "yrs"}`;
 
 export function SavingsCalculator() {
-  // Read a shared link once on load, then keep the address bar clean.
+  // Read values from a previously shared link once on load, then keep the address bar clean.
   const [inputs, setInputs] = useState<SavingsInputs>(() => readInputsFromSearch(window.location.search));
   const [view, setView] = useState<View>("chart");
 
@@ -48,19 +46,11 @@ export function SavingsCalculator() {
     [inputs],
   );
 
-  const getShareUrl = useCallback(
-    () => buildShareUrl(window.location.origin + window.location.pathname, inputs),
-    [inputs],
-  );
-
   return (
     <>
       <header className="page-header">
-        <div>
-          <h1>Savings calculator</h1>
-          <p>How much you need to save each month to reach your goal</p>
-        </div>
-        <ShareButton getUrl={getShareUrl} />
+        <h1>Savings calculator</h1>
+        <p>How much you need to save each month to reach your goal</p>
       </header>
 
       <main className="card">

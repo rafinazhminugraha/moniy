@@ -1,8 +1,4 @@
 .page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
   /* Text lines up with the card's content edge (card border + padding). */
   margin: 0 var(--card-inset) 20px;
 }
@@ -111,18 +107,6 @@
 }
 
 @media (max-width: 640px) {
-  /* Title and button share the first row; the subtitle takes the full width under them. */
-  .page-header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "title action" "sub sub";
-    align-items: center;
-    column-gap: 12px;
-  }
-  .page-header > div { display: contents; }
-  .page-header h1 { grid-area: title; margin: 0; font-size: 20px; }
-  .page-header p { grid-area: sub; margin-top: 4px; }
-  .page-header .share-button { grid-area: action; }
   .card-view { padding: 16px 12px 12px; }
   .card-view:has(.table-wrap) { padding: 8px 4px 4px; }
   .stats {
