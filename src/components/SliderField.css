@@ -87,3 +87,9 @@ input[type="range"]:focus-visible {
   25% { transform: translateX(-3px); }
   75% { transform: translateX(3px); }
 }
+
+/* Phones and touch screens: 44px tap targets (the visible track stays 4px). */
+@media (max-width: 640px), (pointer: coarse) {
+  input[type="range"] { height: var(--tap); }
+  .amount-input { min-height: var(--tap); }
+}

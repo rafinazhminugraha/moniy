@@ -113,15 +113,15 @@ export function SavingsCalculator() {
               value={targetToSlider(inputs.target)}
               valueText={formatRupiah(inputs.target)}
               onChange={(pos) => update({ target: sliderToTarget(pos) })}
-              display={
+              display={(labelId) => (
                 <AmountInput
                   value={inputs.target}
                   isValid={isValidTarget}
                   onCommit={(target) => update({ target })}
-                  label="Target amount, type a value such as 24B, 500M or 1.5B"
+                  labelledBy={labelId}
                   hint="Type an amount, e.g. 24B, 500M, 1.5B (min 100K, max 1,000T)"
                 />
-              }
+              )}
             />
             <SliderField
               label="Annual Return"

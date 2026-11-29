@@ -14,6 +14,7 @@
   cursor: pointer;
 }
 .share-button:hover { border-color: var(--muted); }
+.share-button:active { transform: scale(0.97); }
 .share-button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
@@ -24,4 +25,8 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .share-button { min-height: var(--tap); }
 }

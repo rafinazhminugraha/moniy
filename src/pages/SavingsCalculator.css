@@ -3,7 +3,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin: 0 4px 18px;
+  /* Text lines up with the card's content edge (card border + padding). */
+  margin: 0 var(--card-inset) 18px;
 }
 .page-header h1 {
   font-size: 1.35rem;
@@ -18,16 +19,17 @@
 }
 
 .card {
+  --pad: 18px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 22px;
   box-shadow: var(--shadow);
   overflow: hidden;
 }
-.card-view { padding: 18px 18px 8px; }
+.card-view { padding: var(--pad) var(--pad) 16px; }
 .card-section {
   border-top: 1px solid var(--border);
-  padding: 14px 18px;
+  padding: 14px var(--pad);
 }
 
 .hero {
@@ -55,7 +57,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
-  padding: 12px 4px 0;
+  padding: 12px 0 0;
   font-size: 0.82rem;
   color: var(--muted);
 }
@@ -85,24 +87,31 @@
 .stat-value.green { color: var(--green-text); }
 .stat-value.blue { color: var(--blue); }
 
-.controls { padding: 16px 18px 20px; }
+.controls { padding: 16px var(--pad) 20px; }
 .sliders {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px 28px;
   margin-top: 18px;
 }
+/* Three slider columns get too tight on tablets: stack them. */
+@media (max-width: 860px) {
+  .sliders {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
 
 .assumptions {
-  margin: 16px 4px 0;
+  margin: 16px var(--card-inset) 0;
   color: var(--muted);
   font-size: 0.78rem;
 }
 
 @media (max-width: 640px) {
-  .card-view { padding: 14px 12px 6px; }
+  .card { --pad: 14px; }
+  .card-view { padding: 14px 12px 12px; }
   .card-view:has(.table-wrap) { padding: 10px 6px 4px; }
-  .card-section { padding-left: 14px; padding-right: 14px; }
   .stats {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -113,9 +122,5 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-  }
-  .sliders {
-    grid-template-columns: 1fr;
-    gap: 16px;
   }
 }

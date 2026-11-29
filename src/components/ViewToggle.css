@@ -22,6 +22,8 @@
   color: var(--muted);
   cursor: pointer;
 }
+.segmented button:hover { color: var(--text); }
+.segmented button:active { transform: scale(0.98); }
 .segmented button[aria-pressed="true"] {
   background: var(--blue);
   color: #fff;
@@ -29,4 +31,9 @@
 .segmented button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
+}
+
+/* Phones and touch screens: 44px tap targets. */
+@media (max-width: 640px), (pointer: coarse) {
+  .segmented button { min-height: var(--tap); }
 }

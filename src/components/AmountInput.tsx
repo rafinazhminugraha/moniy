@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { formatShort, parseAmount } from "../lib/format";
 
 interface Props {
@@ -6,7 +6,8 @@ interface Props {
   /** Returns true when the parsed value is acceptable. */
   isValid: (value: number) => boolean;
   onCommit: (value: number) => void;
-  label: string;
+  /** Id of the visible label that names this field. */
+  labelledBy: string;
   hint: string;
 }
 
@@ -14,7 +15,8 @@ interface Props {
  * Compact amount read-out ("24B") that becomes an editable field on focus.
  * Enter or blur commits, Escape cancels; rejected input flashes red and reverts.
  */
-export function AmountInput({ value, isValid, onCommit, label, hint }: Props) {
+export function AmountInput({ value, isValid, onCommit, labelledBy, hint }: Props) {
+  const hintId = useId();
   const display = formatShort(value, 2);
   const [draft, setDraft] = useState<string | null>(null);
   const [rejected, setRejected] = useState(false);
@@ -42,32 +44,38 @@ export function AmountInput({ value, isValid, onCommit, label, hint }: Props) {
   };
 
   return (
-    <input
-      className={`amount-input${rejected ? " rejected" : ""}`}
-      type="text"
-      inputMode="text"
-      enterKeyHint="done"
-      autoComplete="off"
-      autoCapitalize="off"
-      spellCheck={false}
-      aria-label={label}
-      aria-invalid={rejected || undefined}
-      title={hint}
-      value={draft ?? display}
-      onFocus={(e) => {
-        startRef.current = display;
-        setDraft(display);
-        e.currentTarget.select();
-      }}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
-        if (e.key === "Escape") {
-          cancelRef.current = true;
-          e.currentTarget.blur();
-        }
-      }}
-    />
+    <>
+      <input
+        className={`amount-input${rejected ? " rejected" : ""}`}
+        type="text"
+        inputMode="text"
+        enterKeyHint="done"
+        autoComplete="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        aria-labelledby={labelledBy}
+        aria-describedby={hintId}
+        aria-invalid={rejected || undefined}
+        title={hint}
+        value={draft ?? display}
+        onFocus={(e) => {
+          startRef.current = display;
+          setDraft(display);
+          e.currentTarget.select();
+        }}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+          if (e.key === "Escape") {
+            cancelRef.current = true;
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      <span id={hintId} className="visually-hidden">
+        {hint}
+      </span>
+    </>
   );
 }
