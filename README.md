@@ -13,7 +13,7 @@ Live: https://moniy.vercel.app
 - **Advanced**: inflation, tax on returns, yearly fees (only those not already in the return), exit cost, and whether the return is compound growth (fund returns) or a simple rate (deposits, bonds). Changing tax or exit cost by hand switches the preset to Custom.
 - **Chart** (deposits, balance and the goal; switch to today's money) and **Table** (year by year; extra columns appear only when they apply).
 - Typed boxes take only the number; the unit stays beside the box. A decimal comma (`24,5`) works too, so phone keypads in any locale are fine. Invalid entries are undone with a message.
-- Links shared earlier still open with their values (`/?t=4B&r=16.1&y=20` or `?target=…&rate=…&years=…`).
+- Links shared earlier still open with their values and the model they were made with (`/?t=4B&r=16.1&y=20` or `?target=…&rate=…&years=…`).
 - Responsive layout capped at 880px wide; follows the device's light or dark theme.
 - iOS-style type: Apple's SF Pro on Safari and iOS, and Inter (its closest open look-alike, bundled with the app) everywhere else.
 
@@ -58,6 +58,12 @@ npm run build
 ```
 
 `npm run build` type-checks (`tsc --noEmit`) and then builds to `dist/`.
+
+```bash
+npm run test:e2e
+```
+
+Runs the browser suite in `e2e/` (Playwright) against the production build on a desktop and a phone screen: the research scenarios typed through the form, typing rules, presets, the table and the chart. The first time, install a browser with `npx playwright install chromium`.
 
 ## Project structure
 

@@ -5,6 +5,7 @@ import { SelectField } from "../components/SelectField";
 import { SavingsChart } from "../components/SavingsChart";
 import { SliderField, type TypedNumber } from "../components/SliderField";
 import { Switch } from "../components/Switch";
+import { LiveStatus } from "../components/LiveStatus";
 import { ViewToggle, type ViewOption } from "../components/ViewToggle";
 import type { ReturnMode } from "../lib/finance";
 import { planSavings } from "../lib/finance";
@@ -17,6 +18,7 @@ import {
   isValid,
   normalizeInputs,
   readInputsFromSearch,
+  shownInstrument,
   stripInputParams,
   toPlanInput,
   withCost,
@@ -95,8 +97,9 @@ export function SavingsCalculator() {
   );
 
   const plan = useMemo(() => planSavings(toPlanInput(inputs)), [inputs]);
-  const instrument = instrumentById(inputs.instrument);
-  const custom = inputs.instrument === "custom";
+  const shown = shownInstrument(inputs);
+  const instrument = instrumentById(shown);
+  const custom = shown === "custom";
   const hasCosts = plan.end.tax > 0 || plan.end.fee > 0;
   const advancedRef = useRef<HTMLDetailsElement>(null);
   const setInstrument = (id: InstrumentId) => {
@@ -108,7 +111,8 @@ export function SavingsCalculator() {
 
   const goalYear = new Date().getFullYear() + inputs.years;
   const onTrack = plan.monthly === 0;
-  const rising = inputs.raise > 0 && !onTrack;
+  // Deposits only rise when there is a later year to rise in.
+  const rising = !onTrack && plan.lastMonthly > plan.monthly;
   const showTodayMoney = inputs.todayPrices && todayMoney && view === "chart";
   const notices = [
     plan.netMonthlyFactor < 1 && "Your costs are higher than your return, so your balance shrinks between deposits.",
@@ -151,14 +155,21 @@ export function SavingsCalculator() {
             <DataTable
               plan={plan}
               years={inputs.years}
-              showMonthly={inputs.raise > 0}
+              showMonthly={rising}
               todayInflationPct={inputs.todayPrices ? inputs.inflation : null}
               exitPct={inputs.exit}
             />
           )}
         </section>
 
-        <section className="card-section result" aria-live="polite">
+        <section className="card-section result">
+          <LiveStatus
+            text={
+              onTrack
+                ? "You're already on track."
+                : `${rising ? "Start by saving" : "Save"} ${formatRupiah(plan.monthly)} a month.`
+            }
+          />
           <div className="hero">
             <div className="hero-label">
               {onTrack ? "You're already on track" : rising ? "Start by saving" : "Save every month"}
@@ -260,7 +271,11 @@ export function SavingsCalculator() {
               label="Already saved (IDR)"
               value={inputs.saved}
               onChange={(saved) => update({ saved })}
-              help="Money you've already put aside for this goal."
+              help={
+                inputs.saved > 0
+                  ? `= ${formatRupiah(inputs.saved)}. Money you've already put aside for this goal.`
+                  : "Money you've already put aside for this goal."
+              }
             />
             <SliderField
               {...RAISE}
@@ -273,7 +288,7 @@ export function SavingsCalculator() {
             />
             <SelectField
                 label="Where you'll invest"
-                value={inputs.instrument}
+                value={shown}
                 options={INSTRUMENT_OPTIONS}
                 onChange={setInstrument}
                 help={

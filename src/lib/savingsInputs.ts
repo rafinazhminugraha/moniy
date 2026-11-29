@@ -85,12 +85,16 @@ export function withInstrument(inputs: SavingsInputs, id: InstrumentId): Savings
   return { ...inputs, instrument: id, tax: preset.tax, exit: preset.exit };
 }
 
-/** Changing tax or exit cost by hand moves a preset to Custom, unless the values still match it. */
+/** Sets tax or exit cost by hand. The chosen preset is kept, so its name returns when the costs match it again. */
 export function withCost(inputs: SavingsInputs, patch: Partial<Pick<SavingsInputs, "tax" | "exit">>): SavingsInputs {
-  const next = normalizeInputs({ ...inputs, ...patch });
-  const preset = instrumentById(next.instrument);
-  const matches = next.instrument === "custom" || (preset.tax === next.tax && preset.exit === next.exit);
-  return matches ? next : { ...next, instrument: "custom" };
+  return normalizeInputs({ ...inputs, ...patch });
+}
+
+/** The investment to show: the chosen preset, or Custom once its tax or exit cost was changed by hand. */
+export function shownInstrument(inputs: SavingsInputs): InstrumentId {
+  if (inputs.instrument === "custom") return "custom";
+  const preset = instrumentById(inputs.instrument);
+  return preset.tax === inputs.tax && preset.exit === inputs.exit ? inputs.instrument : "custom";
 }
 
 /** The engine's input. */
@@ -124,16 +128,23 @@ function firstParam(params: URLSearchParams, keys: readonly string[]): string | 
   return null;
 }
 
+/**
+ * Reads an old shared link. Those links were made when Moniy used a goal in future money and a
+ * simple yearly rate, so they open with that model to show the answer the sender saw.
+ */
 export function readInputsFromSearch(search: string): SavingsInputs {
   const params = new URLSearchParams(search);
   const t = firstParam(params, KEYS.target);
   const r = firstParam(params, KEYS.rate);
   const y = firstParam(params, KEYS.years);
+  if (t === null && r === null && y === null) return { ...DEFAULT_INPUTS };
   const target = t === null ? undefined : parseAmount(t);
   return normalizeInputs({
     target: target !== undefined && isValid("target", target) ? target : undefined,
     rate: r === null ? undefined : Number(r),
     years: y === null ? undefined : Number(y),
+    todayPrices: false,
+    returnMode: "simple",
   });
 }
 

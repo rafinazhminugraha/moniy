@@ -15,6 +15,7 @@ interface Props extends TypedNumber {
 /** A labelled box to type a number, without a slider. */
 export function NumberField({ label, value, onChange, help, disabled, ...typed }: Props) {
   const id = useId();
+  const inputId = `${id}-input`;
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const helpId = `${id}-help`;
@@ -24,13 +25,14 @@ export function NumberField({ label, value, onChange, help, disabled, ...typed }
 
   return (
     <div className="field">
-      <span id={labelId} className="field-label">
+      <label id={labelId} htmlFor={inputId}>
         {label}
-      </span>
+      </label>
       <div className="field-line">
         <NumberBox
           {...typed}
           wide
+          id={inputId}
           value={value}
           onChange={onChange}
           labelledBy={labelId}

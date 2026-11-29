@@ -13,6 +13,8 @@ export interface NumberBoxProps {
   /** Unit shown after the number ("B", "%", "yrs"). */
   unit: string;
   inputMode: "decimal" | "numeric";
+  /** Id for the input, so a <label htmlFor> can point at it. */
+  id?: string;
   labelledBy: string;
   describedBy?: string;
   disabled?: boolean;
@@ -36,6 +38,7 @@ export function NumberBox({
   isValid,
   unit,
   inputMode,
+  id,
   labelledBy,
   describedBy,
   disabled,
@@ -96,6 +99,7 @@ export function NumberBox({
     >
       <input
         ref={inputRef}
+        id={id}
         type="text"
         inputMode={inputMode}
         enterKeyHint="done"
