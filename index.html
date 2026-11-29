@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Tabungan</title>
+<meta name="description" content="Hitung berapa yang perlu ditabung tiap bulan untuk mencapai target dana, berdasarkan imbal hasil tahunan dan jangka waktu investasi.">
+<meta name="theme-color" content="#16171a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b7bf6'/%3E%3Cpath d='M7 23 L13 16 L18 19 L25 9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #16171a;
+    --card: #222327;
+    --panel: #2a2b30;
+    --border: #34363c;
+    --text: #e8e9ec;
+    --muted: #9a9ca3;
+    --grid: #2f3136;
+    --blue: #3b7bf6;
+    --blue-soft: rgba(59, 123, 246, 0.14);
+    --green: #2fa95a;
+    --green-text: #3cc06a;
+    --green-soft: rgba(47, 169, 90, 0.10);
+    --track: #3a3c42;
+    --red: #ef5350;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --panel: #f6f7f9;
+      --border: #e3e5e9;
+      --text: #1b1d21;
+      --muted: #6a6e76;
+      --grid: #eceef1;
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.10);
+      --green: #16a34a;
+      --green-text: #15803d;
+      --green-soft: rgba(22, 163, 74, 0.10);
+      --track: #d9dce1;
+      --red: #dc2626;
+      --shadow: 0 10px 30px rgba(20, 24, 31, 0.08);
+      color-scheme: light;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px 16px 40px;
+  }
+  header { margin: 0 4px 18px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .view { padding: 18px 18px 8px; }
+  .divider { border-top: 1px solid var(--border); }
+
+  /* Chart */
+  .chart { position: relative; height: 340px; user-select: none; touch-action: pan-y; }
+  .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .chart text { fill: var(--muted); font-size: 12px; }
+  .tip {
+    position: absolute; top: 0; pointer-events: none;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 12.5px; white-space: nowrap;
+    box-shadow: var(--shadow); opacity: 0; transition: opacity .12s;
+  }
+  .tip.on { opacity: 1; }
+  .tip b { display: block; margin-bottom: 4px; font-size: 12.5px; }
+  .tip .row { display: flex; justify-content: space-between; gap: 14px; }
+  .tip .row span:first-child { color: var(--muted); }
+
+  /* Table */
+  .table-wrap { max-height: 340px; overflow: auto; border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; font-weight: 600; }
+  thead th {
+    position: sticky; top: 0; background: var(--card); z-index: 1;
+    font-weight: 600; color: var(--text); border-bottom: 1px solid var(--border);
+  }
+  tbody tr + tr td { border-top: 1px solid var(--grid); }
+  td.mut { color: var(--muted); }
+  td.gain { color: var(--green-text); }
+  td.bal { font-weight: 650; }
+
+  /* Result */
+  .result { padding: 14px 18px 4px; }
+  .hero {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 16px; text-align: center;
+  }
+  .hero .label { color: var(--muted); font-size: 0.85rem; }
+  .hero .value { margin-top: 4px; font-size: clamp(1.5rem, 5vw, 1.9rem); font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .hero .value small { font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .legend { display: flex; gap: 18px; padding: 12px 4px 10px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 6px; vertical-align: 0; background: var(--c);
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px 18px; text-align: center; }
+  .stat .k { font-size: 0.8rem; color: var(--muted); }
+  .stat .v { font-weight: 650; font-variant-numeric: tabular-nums; font-size: 0.98rem; overflow-wrap: anywhere; }
+  .stat .v.green { color: var(--green-text); }
+  .stat .v.blue { color: var(--blue); }
+
+  /* Controls */
+  .controls { padding: 16px 18px 20px; }
+  .section-label { font-size: 0.9rem; margin-bottom: 8px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 3px; }
+  .seg button {
+    font: inherit; font-weight: 600; font-size: 0.9rem; border: 0; border-radius: 9px; padding: 8px 0;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; margin-top: 18px; }
+  .field label { display: block; font-size: 0.9rem; margin-bottom: 6px; }
+  .field .line { display: flex; align-items: center; gap: 12px; }
+  .field .out { flex: 0 0 76px; width: 76px; padding: 2px 4px; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+  .field output.out { border: 1px solid transparent; }
+  .field input.out {
+    font: inherit; font-weight: 650; color: var(--text); background: transparent;
+    border: 1px solid transparent; border-radius: 7px;
+  }
+  .field input.out:hover { border-color: var(--border); }
+  .field input.out:focus { outline: none; border-color: var(--blue); background: var(--panel); }
+  .field input.out.bad { border-color: var(--red); animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 22px; margin: 0;
+    background: transparent; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(to right, var(--blue) var(--p, 50%), var(--track) var(--p, 50%));
+  }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--blue); }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--blue); margin-top: -7px; border: 0;
+  }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 0; }
+  input[type=range]:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+
+  footer { margin: 16px 4px 0; color: var(--muted); font-size: 0.78rem; }
+
+  @media (max-width: 640px) {
+    .wrap { padding-top: 18px; }
+    .view { padding: 14px 12px 6px; }
+    .chart { height: 260px; }
+    .result, .controls { padding-left: 14px; padding-right: 14px; }
+    .stats { grid-template-columns: 1fr; gap: 8px; text-align: left; padding: 12px 14px; }
+    .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .sliders { grid-template-columns: 1fr; gap: 16px; }
+    .table-wrap { max-height: 300px; }
+    #view-table { padding: 10px 6px 4px; }
+    th, td { padding: 7px 3px; }
+    thead th { white-space: normal; vertical-align: bottom; }
+    table { font-size: 0.72rem; }
+    th:first-child, td:first-child { position: sticky; left: 0; background: var(--card); padding-left: 6px; }
+    thead th:first-child { z-index: 2; }
+    .rp { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tip { transition: none; } .field input.out.bad { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Kalkulator Tabungan</h1>
+    <p>Berapa yang perlu ditabung tiap bulan untuk mencapai target dana kamu.</p>
+  </header>
+
+  <main class="card">
+    <section class="view" id="view-chart" aria-label="Grafik pertumbuhan">
+      <div class="chart" id="chart">
+        <svg id="svg" role="img" aria-label="Grafik total pokok tabungan dan total hasil investasi per tahun"></svg>
+        <div class="tip" id="tip" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="view" id="view-table" aria-label="Tabel data per tahun" hidden>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tahun</th><th>Total Tabungan</th><th>Akumulasi Hasil</th><th>Total Saldo</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="result">
+      <div class="hero" aria-live="polite">
+        <div class="label">Tabungan Bulanan Yang Diperlukan</div>
+        <div class="value"><span id="monthly">-</span><small>/ bulan</small></div>
+      </div>
+      <div class="legend">
+        <span style="--c: var(--blue)">Total Pokok Tabungan</span>
+        <span style="--c: var(--green)">Total Hasil Investasi</span>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="stats">
+      <div class="stat"><div class="k">Total Pokok</div><div class="v" id="s-principal">-</div></div>
+      <div class="stat"><div class="k">Keuntungan</div><div class="v green" id="s-gain">-</div></div>
+      <div class="stat"><div class="k">Target Capaian</div><div class="v blue" id="s-target">-</div></div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="controls">
+      <div class="section-label" id="mode-label">Mode Tampilan</div>
+      <div class="seg" role="group" aria-labelledby="mode-label">
+        <button type="button" id="tab-chart" aria-pressed="true" aria-controls="view-chart">Grafik</button>
+        <button type="button" id="tab-table" aria-pressed="false" aria-controls="view-table">Tabel Data</button>
+      </div>
+
+      <div class="sliders">
+        <div class="field">
+          <label for="in-target">Target Dana (IDR)</label>
+          <div class="line">
+            <input type="range" id="in-target" min="0" max="1000" step="1" aria-describedby="out-target">
+            <input class="out" id="out-target" type="text" inputmode="text" enterkeyhint="done" aria-label="Target dana, bisa diketik, contoh 24M, 500jt, 1,5M" title="Ketik nominal, contoh 24M, 500jt, 1,5M (minimal 100 rb)" spellcheck="false" autocomplete="off" autocapitalize="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="in-rate">Imbal Hasil Tahunan</label>
+          <div class="line">
+            <input type="range" id="in-rate" min="0" max="20" step="0.1">
+            <output class="out" id="out-rate" for="in-rate"></output>
+          </div>
+        </div>
+        <div class="field">
+          <label for="in-years">Jangka Waktu Investasi</label>
+          <div class="line">
+            <input type="range" id="in-years" min="1" max="50" step="1">
+            <output class="out" id="out-years" for="in-years"></output>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Asumsi: setoran tetap di akhir tiap bulan (dibulatkan ke atas ke rupiah penuh), imbal hasil dibagi rata per bulan (tahunan / 12) dan dimajemukkan bulanan, tanpa pajak, biaya, atau inflasi. Hanya simulasi, bukan saran keuangan.
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Formatting ----------
+  const nf = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+  const int = (v) => Math.round(v) || 0; // also turns -0 into 0
+  const rp = (v) => "Rp " + nf.format(int(v));
+  const nf1 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
+  // Indonesian short scale: rb (ribu), jt (juta), M (miliar), T (triliun)
+  function short(v, fmt = nf1) {
+    const a = Math.abs(v);
+    if (a >= 1e12) return fmt.format(v / 1e12) + " T";
+    if (a >= 1e9) return fmt.format(v / 1e9) + " M";
+    if (a >= 1e6) return fmt.format(v / 1e6) + " jt";
+    if (a >= 1e3) return fmt.format(v / 1e3) + " rb";
+    return fmt.format(v);
+  }
+  // Parse "24M", "24 miliar", "500jt", "1,5M", "1.5M", "24.000.000", "750000000".
+  // A separator followed by exactly 3 digits groups thousands; one followed by 1-2 digits is a decimal point.
+  const UNITS = { rb: 1e3, ribu: 1e3, k: 1e3, jt: 1e6, juta: 1e6, m: 1e9, miliar: 1e9, milyar: 1e9, t: 1e12, triliun: 1e12 };
+  function parseAmount(s) {
+    const m = String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/^rp\.?/, "")
+      .match(/^(\d[\d.,]*)(rb|ribu|k|jt|juta|m|miliar|milyar|t|triliun)?$/);
+    if (!m) return NaN;
+    const body = m[1];
+    let num;
+    if (/^\d+$/.test(body)) num = Number(body);
+    else if (/^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/.test(body)) num = Number(body.replace(/[.,]/g, ""));
+    else if (/^\d+[.,]\d{1,2}$/.test(body)) num = Number(body.replace(",", "."));
+    else return NaN;
+    return num * (m[2] ? UNITS[m[2]] : 1);
+  }
+
+  // ---------- Target slider: log scale ----------
+  const T_MIN = 1e7, T_MAX = 1e11; // 10 jt .. 100 M
+  const roundSig = (v, d = 2) => { const p = Math.pow(10, Math.floor(Math.log10(v)) - d + 1); return Math.round(v / p) * p; };
+  const sliderToTarget = (s) => roundSig(T_MIN * Math.pow(T_MAX / T_MIN, s / 1000));
+  const targetToSlider = (t) => Math.round(1000 * Math.log(Math.min(Math.max(t, T_MIN), T_MAX) / T_MIN) / Math.log(T_MAX / T_MIN));
+
+  // ---------- Math ----------
+  // Ordinary annuity: deposit P at the end of each month, monthly rate r = annual / 12.
+  // FV = P * ((1+r)^n - 1) / r   =>   P = FV * r / ((1+r)^n - 1)
+  // (1+r)^n - 1 is computed as expm1(n * log1p(r)) to stay precise for small r.
+  // P is rounded UP to whole rupiah, so the shown deposit is what you actually pay
+  // and the final balance is never below the target.
+  function compute(target, annualPct, years) {
+    const n = years * 12;
+    const r = annualPct / 100 / 12;
+    const exact = r === 0 ? target / n : target * r / Math.expm1(n * Math.log1p(r));
+    const monthly = Math.max(1, Math.ceil(exact - 1e-6));
+    // Each point: principal is an exact integer, balance is rounded to rupiah,
+    // gain = balance - principal, so the three columns always reconcile.
+    const pts = [{ m: 0, principal: 0, balance: 0, gain: 0 }];
+    let bal = 0;
+    for (let m = 1; m <= n; m++) {
+      bal = bal * (1 + r) + monthly;
+      const principal = monthly * m, balance = int(bal);
+      pts.push({ m, principal, balance, gain: balance - principal });
+    }
+    const end = pts[n];
+    return { monthly, n, pts, principal: end.principal, gain: end.gain, final: end.balance };
+  }
+
+  // ---------- State (synced to URL so links are shareable) ----------
+  const q = new URLSearchParams(location.search);
+  const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.min(Math.max(v, lo), hi) : d);
+  const state = {
+    target: clamp(parseFloat(q.get("target")), 1e5, 1e15, 24e9),
+    rate: Math.round(clamp(parseFloat(q.get("rate")), 0, 20, 6.2) * 10) / 10,
+    years: Math.round(clamp(parseFloat(q.get("years")), 1, 50, 20)),
+    view: q.get("view") === "table" ? "table" : "chart",
+  };
+  let urlTimer;
+  function syncUrl() {
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(() => {
+      const p = new URLSearchParams({ target: String(state.target), rate: String(state.rate), years: String(state.years) });
+      if (state.view === "table") p.set("view", "table");
+      history.replaceState(null, "", "?" + p.toString());
+    }, 250);
+  }
+
+  // ---------- DOM ----------
+  const $ = (id) => document.getElementById(id);
+  const inTarget = $("in-target"), outTarget = $("out-target");
+  const inRate = $("in-rate"), outRate = $("out-rate");
+  const inYears = $("in-years"), outYears = $("out-years");
+  const svg = $("svg"), tip = $("tip"), chartBox = $("chart");
+  let result;
+
+  function setFill(el) {
+    const p = ((el.value - el.min) / (el.max - el.min)) * 100;
+    el.style.setProperty("--p", p + "%");
+  }
+
+  function render() {
+    result = compute(state.target, state.rate, state.years);
+    $("monthly").textContent = rp(result.monthly);
+    $("s-principal").textContent = rp(result.principal);
+    $("s-gain").textContent = rp(result.gain);
+    $("s-target").textContent = rp(state.target);
+
+    if (document.activeElement !== outTarget) outTarget.value = short(state.target, nf2);
+    outRate.textContent = nf1.format(state.rate) + "%";
+    outYears.textContent = state.years + " th";
+    inTarget.setAttribute("aria-valuetext", rp(state.target));
+    [inTarget, inRate, inYears].forEach(setFill);
+
+    renderTable();
+    drawChart();
+    syncUrl();
+  }
+
+  function renderTable() {
+    let html = "";
+    for (let y = 1; y <= state.years; y++) {
+      const p = result.pts[y * 12];
+      const c = (v) => `<span class="rp">Rp </span>${nf.format(int(v))}`;
+      html += `<tr><td>${y} Th</td><td class="mut">${c(p.principal)}</td>` +
+              `<td class="gain">+${c(p.gain)}</td><td class="bal">${c(p.balance)}</td></tr>`;
+    }
+    $("tbody").innerHTML = html;
+  }
+
+  // ---------- Chart (plain SVG, no dependencies) ----------
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  function niceStep(max, count) {
+    const raw = max / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+  }
+  let geo = null;
+
+  function drawChart() {
+    if (state.view !== "chart") return;
+    const W = chartBox.clientWidth, H = chartBox.clientHeight;
+    if (!W || !H) return;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.textContent = "";
+
+    const yMaxRaw = Math.max(state.target, result.final, 1);
+    const step = niceStep(yMaxRaw, W < 420 ? 3 : 4);
+    const yMax = Math.ceil(yMaxRaw / step - 1e-9) * step;
+    const labelW = Math.max(...Array.from({ length: Math.round(yMax / step) + 1 }, (_, i) => short(i * step).length)) * 7 + 10;
+    const pad = { l: labelW, r: 14, t: 12, b: 28 };
+    const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    const n = result.n;
+    const x = (m) => pad.l + (m / n) * iw;
+    const y = (v) => pad.t + ih - (v / yMax) * ih;
+    geo = { x, y, pad, iw, ih, n, W };
+
+    // grid + y labels
+    for (let v = 0; v <= yMax + step / 2; v += step) {
+      svg.append(el("line", { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 }));
+      const t = el("text", { x: pad.l - 10, y: y(v) + 4, "text-anchor": "end" });
+      t.textContent = short(v);
+      svg.append(t);
+    }
+    // x labels (years)
+    const years = state.years;
+    const xs = niceStep(years, W < 420 ? 4 : 5);
+    const xStep = Math.max(1, Math.round(xs));
+    const ticks = [];
+    for (let yr = 0; yr <= years; yr += xStep) ticks.push(yr);
+    if (ticks[ticks.length - 1] !== years) {
+      if ((years - ticks[ticks.length - 1]) / years < 0.12) ticks.pop();
+      ticks.push(years);
+    }
+    ticks.forEach((yr) => {
+      const t = el("text", { x: x(yr * 12), y: H - 6, "text-anchor": yr === 0 ? "start" : yr === years ? "end" : "middle" });
+      t.textContent = yr === 0 ? "0" : yr + " th";
+      svg.append(t);
+    });
+
+    // series
+    const pts = result.pts;
+    const line = (key) => pts.map((p, i) => (i ? "L" : "M") + x(p.m).toFixed(1) + "," + y(p[key]).toFixed(1)).join("");
+    const base = `L${x(n).toFixed(1)},${y(0).toFixed(1)}L${x(0).toFixed(1)},${y(0).toFixed(1)}Z`;
+    svg.append(el("path", { d: line("balance") + base, fill: "var(--green-soft)" }));
+    svg.append(el("path", { d: line("principal") + base, fill: "var(--blue-soft)" }));
+    svg.append(el("path", { d: line("principal"), fill: "none", stroke: "var(--blue)", "stroke-width": 2.5, "stroke-linejoin": "round" }));
+    svg.append(el("path", { d: line("balance"), fill: "none", stroke: "var(--green)", "stroke-width": 3, "stroke-linejoin": "round" }));
+    const last = pts[n];
+    svg.append(el("circle", { cx: x(n), cy: y(last.principal), r: 4, fill: "var(--blue)" }));
+    svg.append(el("circle", { cx: x(n), cy: y(last.balance), r: 5.5, fill: "var(--green)" }));
+
+    // hover layer
+    const hover = el("g", { id: "hover", visibility: "hidden" });
+    hover.append(el("line", { id: "hv-line", y1: pad.t, y2: pad.t + ih, stroke: "var(--muted)", "stroke-dasharray": "3 3", "stroke-width": 1 }));
+    hover.append(el("circle", { id: "hv-p", r: 4.5, fill: "var(--blue)", stroke: "var(--card)", "stroke-width": 2 }));
+    hover.append(el("circle", { id: "hv-b", r: 5, fill: "var(--green)", stroke: "var(--card)", "stroke-width": 2 }));
+    svg.append(hover);
+  }
+
+  function showTip(clientX) {
+    if (!geo) return;
+    const rect = svg.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const frac = Math.min(Math.max((px - geo.pad.l) / geo.iw, 0), 1);
+    const yr = Math.round(frac * state.years);
+    const m = yr * 12, p = result.pts[m];
+    const cx = geo.x(m);
+    document.getElementById("hover").setAttribute("visibility", "visible");
+    const ln = document.getElementById("hv-line"); ln.setAttribute("x1", cx); ln.setAttribute("x2", cx);
+    const cp = document.getElementById("hv-p"); cp.setAttribute("cx", cx); cp.setAttribute("cy", geo.y(p.principal));
+    const cb = document.getElementById("hv-b"); cb.setAttribute("cx", cx); cb.setAttribute("cy", geo.y(p.balance));
+    tip.innerHTML = `<b>Tahun ${yr}</b>` +
+      `<div class="row"><span>Pokok</span><span>${rp(p.principal)}</span></div>` +
+      `<div class="row"><span>Hasil</span><span>${rp(p.gain)}</span></div>` +
+      `<div class="row"><span>Saldo</span><span>${rp(p.balance)}</span></div>`;
+    tip.classList.add("on");
+    const tw = tip.offsetWidth;
+    let left = cx + 12;
+    if (left + tw > geo.W) left = cx - 12 - tw;
+    tip.style.left = Math.max(0, left) + "px";
+    tip.style.top = geo.pad.t + "px";
+  }
+  function hideTip() {
+    tip.classList.remove("on");
+    const h = document.getElementById("hover");
+    if (h) h.setAttribute("visibility", "hidden");
+  }
+  chartBox.addEventListener("pointermove", (e) => showTip(e.clientX));
+  chartBox.addEventListener("pointerdown", (e) => showTip(e.clientX));
+  // Mouse: hide when the pointer leaves. Touch/pen: pointerleave fires right after the tap,
+  // so keep the tooltip until the user taps somewhere outside the chart.
+  chartBox.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTip(); });
+  document.addEventListener("pointerdown", (e) => { if (!chartBox.contains(e.target)) hideTip(); });
+
+  // ---------- View toggle ----------
+  function setView(v) {
+    state.view = v;
+    $("tab-chart").setAttribute("aria-pressed", v === "chart");
+    $("tab-table").setAttribute("aria-pressed", v === "table");
+    $("view-chart").hidden = v !== "chart";
+    $("view-table").hidden = v !== "table";
+    drawChart();
+    syncUrl();
+  }
+  $("tab-chart").addEventListener("click", () => setView("chart"));
+  $("tab-table").addEventListener("click", () => setView("table"));
+
+  // ---------- Inputs ----------
+  inTarget.addEventListener("input", () => { state.target = sliderToTarget(+inTarget.value); render(); });
+  inRate.addEventListener("input", () => { state.rate = Math.round(+inRate.value * 10) / 10; render(); });
+  inYears.addEventListener("input", () => { state.years = +inYears.value; render(); });
+  let badTimer;
+  function commitTarget() {
+    const v = parseAmount(outTarget.value);
+    if (Number.isFinite(v) && v >= 1e5 && v <= 1e15) {
+      state.target = v;
+      inTarget.value = targetToSlider(v);
+    } else {
+      // Invalid or out of range (100 rb .. 1.000 T): flash the field, then restore the last valid value.
+      outTarget.classList.add("bad");
+      clearTimeout(badTimer);
+      badTimer = setTimeout(() => outTarget.classList.remove("bad"), 1200);
+    }
+    outTarget.value = short(state.target, nf2);
+    render();
+  }
+  outTarget.addEventListener("change", commitTarget);
+  outTarget.addEventListener("keydown", (e) => { if (e.key === "Enter") outTarget.blur(); });
+  outTarget.addEventListener("focus", () => outTarget.select());
+
+  new ResizeObserver(() => drawChart()).observe(chartBox);
+
+  inTarget.value = targetToSlider(state.target);
+  inRate.value = state.rate;
+  inYears.value = state.years;
+  render();
+  setView(state.view);
+})();
+</script>
+</body>
+</html>
