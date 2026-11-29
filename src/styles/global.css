@@ -83,9 +83,22 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Inter, the closest open look-alike of Apple's SF Pro. Apple's system font names are not used
+     here: Chromium resolves -apple-system and BlinkMacSystemFont to the local system font on
+     every platform, which would show Roboto or Segoe UI instead of Inter. */
+  font-family: "Inter Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   font-size: var(--text-base);
   line-height: 1.45;
+}
+
+/* WebKit only (Safari on macOS, every browser on iOS): use the real SF Pro system font. */
+@supports (font: -apple-system-body) {
+  body {
+    font-family: -apple-system, "Inter Variable", sans-serif;
+  }
 }
 
 /* Content never grows wider than this, even on ultra-wide screens. */
